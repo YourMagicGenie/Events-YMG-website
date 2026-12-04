@@ -13,15 +13,15 @@ Checked 27 November 2026 against the live domain and `npx wrangler deployments l
 | Area | Current state | Where it is defined or checked |
 | --- | --- | --- |
 | Active version | `cf56d3e5` at 100% when checked (rollback target `79810d97`); every merge creates a new one, so read the live value | `wrangler deployments list` |
-| Inquiry intake | Events Worker validates and rate-limits, then forwards over the `SCIENCE_INTAKE` service binding to `ymg-science-website`, which verifies Turnstile and relays to Google Workspace. No Turnstile secret or relay credential is set on Events. | `wrangler.production.json`, `src/science-intake.js`, [shared intake](../docs/SCIENCE-INTAKE.md) |
+| Inquiry intake | Events Worker validates and rate-limits, verifies Turnstile and sends to the Google Apps Script relay itself, using four Worker secrets set by the owner. No other site has to be published for Events emails to change (December 2026; before that, inquiries went through the Science Worker). | `src/form-handler.js`, [inquiry email](../docs/INQUIRY-EMAIL.md) |
 | Public readiness signal | `/api/events/config` → 200 `ready: true` with a site key; `/api/events/health` → 200 with `intake`, `limiter` and `metrics` all `ok` | `test/live-smoke.mjs`, `test/live-health.mjs` |
 | Aggregate metrics | Enabled since 14 November 2026 (`EVENTS_METRICS_ENABLED`, `events_metrics` dataset, 30/minute limiter); `/api/events/metrics/config` → `enabled: true` | [analytics operations](../docs/ANALYTICS-OPERATIONS.md) |
 | Worker logs | `observability.enabled: false` in the production config, applied on every deploy | `wrangler.production.json` |
-| Previews | `wrangler.json` (`ymg-events-preview`) has no intake binding and metrics off. Version URLs of the production Worker have the binding, but the Science adapter accepts only the `events.ymgconsultingservices.com` origin, so they also report the form unavailable. | `src/science-intake.js` |
+| Previews | `wrangler.json` (`ymg-events-preview`) has no form secrets and metrics off, so it reports the form unavailable. Version URLs of the production Worker carry the secrets, but the Turnstile widget does not run on `workers.dev` hosts and the Worker requires the token's hostname to match, so no inquiry can be sent from them. | `src/form-handler.js` |
 | Alerting | Daily **Production health** workflow (06:23 UTC) (GitHub emails a failed run) and the Cloudflare monitor on `inquiry_outage` / `intake_not_ready`, tested 26 November 2026 | [analytics operations](../docs/ANALYTICS-OPERATIONS.md#health-endpoint), #129 |
 | Release and rollback | Owner-approved automatic release: a checked squash merge to `main` publishes; the agent or owner who merges records the rollback target and verifies the Cloudflare build | sections below |
 
-What these checks cannot show: mailbox receipt and Reply-To (owner-only check, #129), Science's own logging and retention settings, and provider account settings that have not been read from the dashboard. A successful deployment is not a mailbox-delivery test.
+What these checks cannot show: mailbox receipt and Reply-To (owner-only check, #129), the Apps Script relay's own logging, and provider account settings that have not been read from the dashboard. A successful deployment is not a mailbox-delivery test.
 
 The original live bundle is a generated standalone `deploy/cloudflare-worker.mjs` in the Sites-managed source. It is **not** copied as a second editable source of truth. That launch history no longer describes the active deployment path. Current releases package `src/worker.js` and editable `dist/` assets.
 

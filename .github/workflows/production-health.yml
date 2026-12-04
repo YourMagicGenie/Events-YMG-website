@@ -2,7 +2,7 @@ name: Production health
 
 # Independent daily check of the live inquiry path (#129). It runs outside
 # Cloudflare, so it still alerts when the Analytics Engine monitor cannot
-# (metrics unbound, intake misconfigured or the Science binding down). GitHub
+# (metrics unbound, or intake misconfigured). GitHub
 # emails a failed scheduled run to the person who last changed this cron.
 # Read-only: it calls /api/events/health and never submits the form.
 on:
