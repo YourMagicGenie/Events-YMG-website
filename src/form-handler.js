@@ -140,7 +140,7 @@ export async function handleEventsApi(request, env, fetcher = fetch) {
     recordEventsMetric(env, "intake_not_ready", { locale: "en", category: readiness.category });
     return json(503, { ready: false });
   }
-  if (!["/api/events/inquiry", "/api/events/enquiry"].includes(url.pathname)) return json(404, { ok: false });
+  if (url.pathname !== "/api/events/inquiry") return json(404, { ok: false });
   if (request.method !== "POST") return json(405, { ok: false, error: "Method not allowed." });
   if (request.headers.get("origin") !== url.origin) {
     return json(403, { ok: false, error: "Request origin was not accepted." });

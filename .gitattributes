@@ -1,0 +1,17 @@
+# Check out every text file with LF line endings on every platform, so a
+# Windows checkout matches what Cloudflare deploys and what CI tests
+# (robots.txt and other served text must not gain CRLF).
+* text=auto eol=lf
+
+# Binary assets: never touch their bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary

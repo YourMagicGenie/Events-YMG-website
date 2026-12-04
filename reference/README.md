@@ -17,7 +17,7 @@ generated live Events Worker yet. The client form still uses `mailto:` until
 issue #10 is implemented, configured and verified with a real non-sensitive send.
 
 The implementation intentionally uses the Events host and Turnstile action
-`events_enquiry`; configure this exact action/hostname before submitting to
+`events_inquiry`; configure this exact action/hostname before submitting to
 production. A valid relay response means the email transport accepted the
 request, not proof of mailbox receipt. Use the real inbox/Reply-To acceptance
 gate in issue #10. Add rate limiting as part of the integration work.
