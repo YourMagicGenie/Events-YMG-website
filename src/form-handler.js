@@ -1,7 +1,9 @@
-// Adapted from the validated YMG Consulting Services intake Worker.
-// Production can reuse Science through a private service binding; no secret copies.
+// Adapted from the validated YMG Consulting Services intake Worker. Events
+// verifies Turnstile and sends to the Google Apps Script relay itself, with
+// its own Worker secrets, so no other site has to be published for it.
 import { eventsMetricsEnabled, recordEventsMetric } from "./event-metrics.js";
-import { hasScienceIntake, scienceConfiguration, submitThroughScience, upstreamErrorCategory } from "./science-intake.js";
+// A timeout is reported separately from other network errors (#129).
+const upstreamErrorCategory = error => error?.name === "TimeoutError" ? "upstream_timeout" : "upstream_unavailable";
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const MAX_BODY_BYTES = 48_000;
 const FORMAT_CHOICES = new Set([
@@ -72,16 +74,69 @@ function validEmail(value) {
   return value.length <= 254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value) && !/[\r\n]/.test(value);
 }
 
-function subjectName(value) {
-  const cleaned = String(value || "").normalize("NFC")
+// Header-safe single line: NFC, no control/format/separator characters, collapsed spaces, bounded length.
+function subjectName(value, limit = 60, empty = "Unnamed sender") {
+  const chars = Array.from(String(value || "").normalize("NFC")
     .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Co}\p{Cn}]/gu, " ")
-    .replace(/\s+/gu, " ").trim();
-  return Array.from(cleaned).slice(0, 60).join("") || "Unnamed sender";
+    .replace(/\s+/gu, " ").trim());
+  if (!chars.length) return empty;
+  return chars.length > limit ? chars.slice(0, limit - 1).join("").trimEnd() + "…" : chars.join("");
 }
 
-export function eventsNotificationSubject(name, intent = "venue_partnership", format = "Let’s explore a partnership") {
-  const type = INQUIRY_TYPES.get(intent) || "Events inquiry";
-  return `New YMG Events inquiry — ${type} — ${subjectName(format)} — ${subjectName(name)}`;
+// The relay accepts subjects up to 160 characters; the business is dropped first if needed.
+export function eventsNotificationSubject(name, intent = "venue_partnership", business = "") {
+  const type = INQUIRY_TYPES.get(intent) || "Events";
+  const base = `New Live Events inquiry · ${type} — ${subjectName(name)}`;
+  const org = subjectName(business, 40, "");
+  const full = org ? `${base} (${org})` : base;
+  return Array.from(full).length <= 160 ? full : base;
+}
+
+const ORGANISATION_LABELS = new Map([
+  ["venue_partnership", "Venue or business"],
+  ["corporate_event", "Company"],
+  ["private_celebration", "Venue or location"],
+]);
+
+/** The notification as structured sections; the relay renders it as HTML and the text body matches it. */
+export function eventsNotificationLayout({ host, locale, intent, name, email, business, format, guests, timing, budget, idea }) {
+  const notGiven = "Not given";
+  return {
+    heading: `${INQUIRY_TYPES.get(intent)} inquiry`,
+    source: `${host} · ${locale === "it" ? "Italian form" : "English form"}`,
+    facts: [
+      { label: "Event date", value: timing || notGiven },
+      { label: "Guests", value: guests || notGiven },
+      { label: "Budget", value: budget || notGiven },
+      { label: "Format", value: format || notGiven },
+    ],
+    sender: [
+      { label: "Name", value: name },
+      { label: ORGANISATION_LABELS.get(intent), value: business || notGiven },
+      { label: "Email", value: email },
+    ],
+    sections: [{ label: "Their message", value: idea || "No message added." }],
+    replyHint: `Press Reply to answer ${subjectName(name)} directly.`,
+  };
+}
+
+export function eventsNotificationText(layout) {
+  const pairs = list => list.map(row => `${row.label}: ${row.value}`);
+  return [
+    layout.heading, layout.source, "",
+    ...pairs(layout.facts), "",
+    ...pairs(layout.sender), "",
+    ...layout.sections.flatMap(section => [`${section.label}:`, section.value, ""]),
+    layout.replyHint,
+  ].join("\n");
+}
+
+// The relay refuses bodies over 48,000 characters. The layout repeats the text,
+// so heavily escaped input sends the plain text alone rather than fail.
+const RELAY_BODY_LIMIT = 46_000;
+function relayBody(message, layout) {
+  const withLayout = JSON.stringify({ ...message, layout });
+  return withLayout.length <= RELAY_BODY_LIMIT ? withLayout : JSON.stringify(message);
 }
 
 function relayReady(env) {
@@ -96,7 +151,7 @@ function relayReady(env) {
 }
 
 function intakeConfigured(env) {
-  return Boolean(hasScienceIntake(env) || (env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY && relayReady(env)));
+  return Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY && relayReady(env));
 }
 
 function limiterConfigured(env) {
@@ -110,8 +165,7 @@ function configured(env) {
 /** Resolves to { config } or { category } naming the dependency that stops the form. */
 async function intakeReadiness(request, env) {
   if (!intakeConfigured(env)) return { category: "config_unavailable" };
-  if (hasScienceIntake(env)) return scienceConfiguration(request, env);
-  return { config: { ready: true, siteKey: env.TURNSTILE_SITE_KEY } };
+  return { config: { ready: true, siteKey: env.TURNSTILE_SITE_KEY, action: "events_inquiry" } };
 }
 
 // Read-only dependency status for the daily external check (#129). It names
@@ -216,39 +270,6 @@ export async function handleEventsApi(request, env, fetcher = fetch) {
     return json(503, { ok: false, error: "Online submission is temporarily unavailable." });
   }
 
-  if (hasScienceIntake(env)) {
-    let result;
-    try {
-      result = await submitThroughScience(request, env, {
-        name, email, intent: INQUIRY_TYPES.get(intent), source: INQUIRY_SOURCES.get(source),
-        business, format, guests, timing, budget, idea, token, locale: metricDimensions.locale,
-      });
-    } catch (error) {
-      result = { accepted: false, status: 0, category: upstreamErrorCategory(error) };
-    }
-    if (result.accepted) {
-      recordEventsMetric(env, "relay_accepted", metricDimensions);
-      return json(202, { ok: true });
-    }
-    if (result.status === 403) {
-      rejected("turnstile_rejected");
-      return json(403, { ok: false, error: "Spam protection could not verify this request." });
-    }
-    if (result.status === 400) {
-      rejected("intake_rejected");
-      return json(400, { ok: false, error: "We could not confirm delivery. Please try again or email us directly." });
-    }
-    if (result.status === 429) {
-      rejected("rate_limited");
-      return json(429, { ok: false, error: "Please wait a little before sending another inquiry, or contact us directly." }, {
-        "retry-after": "60",
-      });
-    }
-    // Upstream 5xx, an unexpected success shape, a timeout or a binding error.
-    outage(result.category || "upstream_error");
-    return json(503, { ok: false, error: "We could not confirm delivery. Please try again or email us directly." });
-  }
-
   const verifyParams = new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token });
   verifyParams.set("remoteip", remoteIp);
   let challenge;
@@ -270,29 +291,20 @@ export async function handleEventsApi(request, env, fetcher = fetch) {
     return json(403, { ok: false, error: "Spam protection could not verify this request." });
   }
 
-  const show = value => value || "(not provided)";
-  const businessLabel = intent === "venue_partnership"
-    ? "Venue or hospitality business"
-    : intent === "corporate_event" ? "Company or team" : "Preferred venue or location";
-  const text = [
-    "New YMG Events inquiry", "",
-    `Inquiry type: ${INQUIRY_TYPES.get(intent)}`,
-    `Inquiry source: ${INQUIRY_SOURCES.get(source)}`,
-    `Name: ${name}`, `Reply email: ${email}`, `${businessLabel}: ${show(business)}`,
-    `Event format: ${format}`, `Guest count: ${guests}`, `Timing: ${show(timing)}`,
-    `Indicative budget: ${show(budget)}`, "", "Venue or occasion details:", show(idea),
-  ].join("\n");
+  const layout = eventsNotificationLayout({
+    host: url.hostname, locale: metricDimensions.locale, intent, name, email, business, format, guests, timing, budget, idea,
+  });
   let relayCategory = null;
   try {
     const response = await fetcher(env.GOOGLE_RELAY_URL, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+      body: relayBody({
         secret: env.GOOGLE_RELAY_SECRET,
         replyTo: email,
-        subject: eventsNotificationSubject(name, intent, format),
-        text,
-      }),
+        subject: eventsNotificationSubject(name, intent, business),
+        text: eventsNotificationText(layout),
+      }, layout),
       redirect: "follow",
       signal: AbortSignal.timeout(20000),
     });

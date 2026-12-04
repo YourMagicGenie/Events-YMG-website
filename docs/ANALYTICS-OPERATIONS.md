@@ -24,7 +24,7 @@ by the Cloudflare rate-limiter and is not included in the analytics point.
 | `inquiry_attempt` | A valid, non-honeypot form payload reached the Worker | locale, fixed inquiry intent and format |
 | `inquiry_failure` | An expected visitor-side rejection of a valid inquiry | locale, intent, format, rejection category |
 | `inquiry_outage` | A dependency or upstream failure stopped a valid inquiry (**the alert counts this**) | locale, intent, format, outage category |
-| `relay_accepted` | The production Science intake (HTTP 202 `ok:true`) or the direct Apps Script relay (`ok:true`) accepted the inquiry | locale, intent, format |
+| `relay_accepted` | The Apps Script relay answered `ok:true` | locale, intent, format |
 | `intake_not_ready` | `/api/events/config` could not offer the form, so no inquiry attempt can happen (**the alert counts this**) | `en` placeholder locale, readiness category |
 
 Each point has `double1 = 1`. Worker code never records a `delivered` event:
@@ -34,25 +34,23 @@ means **accepted**, not delivered or confirmed.
 ### Inquiry outcome taxonomy (#129)
 
 Every `inquiry_attempt` is followed by **exactly one** outcome point:
-`relay_accepted`, `inquiry_failure` or `inquiry_outage`. The same categories are
-used on the production Science path and on the direct-relay fallback, so a
-failure is never counted twice. The category is in `blob5`.
+`relay_accepted`, `inquiry_failure` or `inquiry_outage`, so a failure is never
+counted twice. The category is in `blob5`.
 
-| Event | Category | Production Science path | Direct-relay path |
-| --- | --- | --- | --- |
-| `inquiry_failure` | `rate_limited` | Events limiter refused, or Science answered 429 | Events limiter refused |
-| `inquiry_failure` | `turnstile_rejected` | Science answered 403 | siteverify said no, or wrong hostname/action |
-| `inquiry_failure` | `intake_rejected` | Science answered 400 | — |
-| `inquiry_outage` | `config_unavailable` | Binding or limiter missing; no `cf-connecting-ip` | Turnstile keys, relay URL/secret or limiter missing; no `cf-connecting-ip` |
-| `inquiry_outage` | `limiter_unavailable` | The Events limiter threw | Same |
-| `inquiry_outage` | `turnstile_unavailable` | — (Science verifies) | siteverify unreachable, timed out or non-2xx |
-| `inquiry_outage` | `upstream_error` | Science answered 5xx, another status, or a non-JSON or non-`ok` body | Relay answered non-2xx, non-JSON or not `ok:true` |
-| `inquiry_outage` | `upstream_timeout` | The 25 s binding timeout fired | The 20 s relay timeout fired |
-| `inquiry_outage` | `upstream_unavailable` | The binding threw (network, missing target) | The relay fetch threw |
+| Event | Category | Meaning |
+| --- | --- | --- |
+| `inquiry_failure` | `rate_limited` | Events limiter refused |
+| `inquiry_failure` | `turnstile_rejected` | siteverify said no, or wrong hostname/action |
+| `inquiry_outage` | `config_unavailable` | Turnstile keys, relay URL/secret or limiter missing; no `cf-connecting-ip` |
+| `inquiry_outage` | `limiter_unavailable` | The Events limiter threw |
+| `inquiry_outage` | `turnstile_unavailable` | siteverify unreachable, timed out or non-2xx |
+| `inquiry_outage` | `upstream_error` | Relay answered non-2xx, non-JSON or not `ok:true` |
+| `inquiry_outage` | `upstream_timeout` | The 20 s relay timeout fired |
+| `inquiry_outage` | `upstream_unavailable` | The relay fetch threw |
 
-`intake_not_ready` uses `config_unavailable`, `upstream_error`,
-`upstream_timeout` or `upstream_unavailable` with the same meanings for the
-Science `/api/assessment/config` call. The retired `relay_failure` event and the
+`intake_not_ready` uses `config_unavailable` (a missing secret or limiter).
+`intake_rejected` and the `upstream_*` readiness categories were written only
+while inquiries went through the Science Worker (until December 2026). The retired `relay_failure` event and the
 old `service_unavailable` and `relay_failure` categories are no longer written;
 points recorded before #129 keep them until Analytics Engine deletes them after
 three months.

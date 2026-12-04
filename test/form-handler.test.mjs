@@ -55,17 +55,39 @@ test("direct-send path checks origin, fields, honeypot and Turnstile before rela
   assert.equal(calls.length, 2);
   const payload = JSON.parse(calls[1].options.body);
   assert.equal(payload.replyTo, "jane@example.org");
-  assert.equal(payload.subject, "New YMG Events inquiry — Venue partnership — Rooftop evenings — Jane Doe");
-  for (const expected of ["Inquiry type: Venue partnership", "Inquiry source: Events website", "Terrace Genova", "June evening", "€2000", "A sunset event", "60–100"]) {
-    assert.ok(payload.text.includes(expected));
+  assert.equal(payload.subject, "New Live Events inquiry · Venue partnership — Jane Doe (Terrace Genova)");
+  assert.equal(payload.secret, "test-relay-secret");
+  for (const expected of ["Venue partnership inquiry", "events.ymgconsultingservices.com · English form",
+    "Event date: June evening", "Guests: 60–100", "Budget: €2000", "Format: Rooftop evenings",
+    "Venue or business: Terrace Genova", "Email: jane@example.org", "Their message:", "A sunset event", "Press Reply to answer Jane Doe directly."]) {
+    assert.ok(payload.text.includes(expected), expected);
   }
+  // The relay renders the same layout as the HTML email.
+  assert.equal(payload.layout.heading, "Venue partnership inquiry");
+  assert.deepEqual(payload.layout.facts.map(fact => fact.label), ["Event date", "Guests", "Budget", "Format"]);
+  assert.deepEqual(payload.layout.sender, [
+    { label: "Name", value: "Jane Doe" }, { label: "Venue or business", value: "Terrace Genova" }, { label: "Email", value: "jane@example.org" },
+  ]);
+});
+
+test("an oversized message drops the layout and sends the plain text alone", async () => {
+  let payload;
+  // Each control character becomes six characters of JSON, once in text and once in the layout.
+  const response = await handleEventsApi(request(form({ idea: "\u0001".repeat(5000) })), env, async (url, options) => {
+    if (url.includes("turnstile")) return Response.json({ success: true, hostname: "events.ymgconsultingservices.com", action: "events_inquiry" });
+    payload = JSON.parse(options.body);
+    return Response.json({ ok: true });
+  });
+  assert.equal(response.status, 202);
+  assert.ok(payload.text.includes("Their message:"));
+  assert.equal(payload.layout, undefined);
 });
 
 test("each inquiry pathway carries its type and source, with venue details required only for organizations", async () => {
   const cases = [
-    { intent: "venue_partnership", business: "Harbor Restaurant", type: "Venue partnership", format: "Wine pairing", field: "Venue or hospitality business" },
-    { intent: "corporate_event", business: "North Star Studio", type: "Corporate event", format: "Corporate Social", field: "Company or team" },
-    { intent: "private_celebration", business: "", type: "Private celebration", format: "Private celebrations", field: "Preferred venue or location" },
+    { intent: "venue_partnership", business: "Harbor Restaurant", type: "Venue partnership", format: "Wine pairing", field: "Venue or business" },
+    { intent: "corporate_event", business: "North Star Studio", type: "Corporate event", format: "Corporate Social", field: "Company" },
+    { intent: "private_celebration", business: "", type: "Private celebration", format: "Private celebrations", field: "Venue or location" },
   ];
   for (const example of cases) {
     let relayPayload;
@@ -76,11 +98,11 @@ test("each inquiry pathway carries its type and source, with venue details requi
     });
     assert.equal(response.status, 202, `${example.intent} inquiries can be submitted`);
     assert.equal(relayPayload.replyTo, "jane@example.org", "the visitor email remains the Reply-To value");
-    assert.equal(relayPayload.subject, `New YMG Events inquiry — ${example.type} — ${example.format} — Jane Doe`);
-    assert.ok(relayPayload.text.includes(`Inquiry type: ${example.type}`));
-    assert.ok(relayPayload.text.includes("Inquiry source: Events website"));
-    assert.ok(relayPayload.text.includes(`Event format: ${example.format}`));
-    assert.ok(relayPayload.text.includes(`${example.field}: ${example.business || "(not provided)"}`));
+    assert.equal(relayPayload.subject,
+      `New Live Events inquiry · ${example.type} — Jane Doe${example.business ? ` (${example.business})` : ""}`);
+    assert.ok(relayPayload.text.startsWith(`${example.type} inquiry\n`));
+    assert.ok(relayPayload.text.includes(`Format: ${example.format}`));
+    assert.ok(relayPayload.text.includes(`${example.field}: ${example.business || "Not given"}`));
   }
 });
 
@@ -170,16 +192,19 @@ test("a cleared event format falls back to the selected inquiry path's generic f
       return Response.json({ ok: true });
     });
     assert.equal(response.status, 202, `${intent} accepts an inquiry with no specific format`);
-    assert.ok(relayPayload.text.includes(`Event format: ${format}`));
-    assert.ok(relayPayload.subject.includes(`— ${format} —`));
+    assert.ok(relayPayload.text.includes(`Format: ${format}`));
+    assert.deepEqual(relayPayload.layout.facts.at(-1), { label: "Format", value: format });
   }
 });
 
-test("subject removes header controls from sender name and event format", () => {
+test("subject removes header controls from sender name and business, and stays within the relay's limit", () => {
   assert.equal(
     eventsNotificationSubject("Jane\r\nBCC: extra@example.org", "venue_partnership", "Jazz\r\nBCC: extra@example.org"),
-    "New YMG Events inquiry — Venue partnership — Jazz BCC: extra@example.org — Jane BCC: extra@example.org",
+    "New Live Events inquiry · Venue partnership — Jane BCC: extra@example.org (Jazz BCC: extra@example.org)",
   );
+  const long = eventsNotificationSubject("N".repeat(200), "corporate_event", "B".repeat(200));
+  assert.ok(Array.from(long).length <= 160);
+  assert.match(long, /^New Live Events inquiry · Corporate event — N+…/);
 });
 
 test("aggregate form metrics distinguish a relay acceptance from a relay outage without PII", async () => {

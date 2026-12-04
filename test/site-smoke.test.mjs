@@ -471,8 +471,8 @@ test("source and deployment docs identify one editable source and the separate p
   assert.match(readme, /original generated bundle remains in the Sites-managed source/);
   assert.doesNotMatch(readme, /deploy\/cloudflare-worker\.mjs/);
   assert.match(deployment, /## Current production state/);
-  assert.match(deployment, /`SCIENCE_INTAKE` service binding/);
-  assert.match(readme, /holds \*\*no\*\* Turnstile secret or relay credentials/);
+  assert.match(deployment, /sends to the Google Apps Script relay itself/);
+  assert.match(readme, /no other site has to be published/);
   assert.match(deployment, /original live bundle is a generated standalone[\s\S]*in the Sites-managed source/);
   assert.match(deployment, /\*\*not\*\* copied as a second editable source of truth/);
   assert.match(deployment, /Cloudflare Workers Builds watches `main`/);
@@ -763,9 +763,8 @@ test("venue, corporate and private inquiries have explicit localized routes and 
   assert.match(interactions, /business\.required = selected === "venue_partnership" \|\| selected === "corporate_event"/);
   assert.match(interactions, /You do not need to have chosen a venue before getting in touch/);
   assert.match(interactions, /Non serve avere già scelto una location per inviare la richiesta/);
-  assert.match(handler, /Inquiry type: \$\{INQUIRY_TYPES\.get\(intent\)\}/);
-  assert.match(handler, /Inquiry source: \$\{INQUIRY_SOURCES\.get\(source\)\}/);
-  assert.match(handler, /eventsNotificationSubject\(name, intent, format\)/);
+  assert.match(handler, /heading: `\$\{INQUIRY_TYPES\.get\(intent\)\} inquiry`/);
+  assert.match(handler, /eventsNotificationSubject\(name, intent, business\)/);
   assert.match(englishPrivacy, /name, reply email, inquiry type, organization or venue/);
   assert.match(italianPrivacy, /nome, indirizzo email per la risposta, tipo di richiesta, azienda o location/);
 });
@@ -789,8 +788,7 @@ test("event format context is bilingual, explicit, clearable and sent through th
   assert.match(interactions, /selectedFromConcept = true/);
   assert.match(interactions, /format\.value = ""/);
   assert.match(interactions, /new FormData\(form\)/);
-  assert.match(handler, /eventsNotificationSubject\(name, intent, format\)/);
-  assert.match(handler, /subjectName\(format\)/);
+  assert.match(handler, /\{ label: "Format", value: format \|\| notGiven \}/);
 });
 
 test("partnership pitch is concise, localized and avoids unsupported commitments", () => {

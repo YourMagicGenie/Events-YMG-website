@@ -24,7 +24,7 @@ const metrics = points => ({
   EVENTS_METRICS_LIMITER: { limit: async () => ({ success: true }) },
 });
 const limiter = (success = true) => ({ EVENTS_SUBMISSION_LIMITER: { limit: async () => ({ success }) } });
-const science = fetch => ({ SCIENCE_INTAKE: { fetch }, ...limiter() });
+
 const direct = {
   TURNSTILE_SITE_KEY: "site-key", TURNSTILE_SECRET_KEY: "turnstile-secret",
   GOOGLE_RELAY_URL: "https://script.google.com/macros/s/test-deployment/exec", GOOGLE_RELAY_SECRET: "relay-secret",
@@ -54,26 +54,7 @@ test("rejections and outages are disjoint fixed categories", () => {
   assert.equal(points.length, 0);
 });
 
-test("production Science path: each attempt records exactly one outcome, and upstream failures are outages", async () => {
-  const cases = [
-    [async () => Response.json({ ok: true }, { status: 202 }), 202, [["relay_accepted", ""]]],
-    [async () => Response.json({ ok: false }, { status: 403 }), 403, [["inquiry_failure", "turnstile_rejected"]]],
-    [async () => Response.json({ ok: false }, { status: 400 }), 400, [["inquiry_failure", "intake_rejected"]]],
-    [async () => Response.json({ ok: false }, { status: 429 }), 429, [["inquiry_failure", "rate_limited"]]],
-    [async () => Response.json({ ok: false }, { status: 503 }), 503, [["inquiry_outage", "upstream_error"]]],
-    [async () => new Response("<html>Bad gateway</html>", { status: 502 }), 503, [["inquiry_outage", "upstream_error"]]],
-    [async () => new Response("not json", { status: 202 }), 503, [["inquiry_outage", "upstream_error"]]],
-    [timeout, 503, [["inquiry_outage", "upstream_timeout"]]],
-    [async () => { throw new Error("binding unavailable"); }, 503, [["inquiry_outage", "upstream_unavailable"]]],
-  ];
-  for (const [fetch, status, expected] of cases) {
-    const result = await submit(science(fetch));
-    assert.equal(result.status, status);
-    assert.deepEqual(result.outcome, expected, `HTTP ${status}`);
-  }
-});
-
-test("direct relay path uses the same taxonomy, with one outcome point per attempt", async () => {
+test("each attempt records exactly one outcome, and relay or Turnstile failures are outages", async () => {
   const relay = answer => async (url, options) => (url.includes("turnstile") ? verified() : answer(url, options));
   const cases = [
     [relay(() => Response.json({ ok: true })), 202, [["relay_accepted", ""]]],
@@ -101,16 +82,14 @@ test("a config failure that stops the form records a readiness signal, not an in
     const response = await handleEventsApi(new Request(`${origin}/api/events/config`), { ...env, ...metrics(points) });
     return { status: response.status, body: await response.json(), points };
   };
-  const ready = await config(science(async () => Response.json({ ready: true, siteKey: "public-key" })));
+  const ready = await config(direct);
   assert.equal(ready.status, 200);
+  assert.deepEqual(ready.body, { ready: true, siteKey: "site-key", action: "events_inquiry" });
   assert.equal(ready.points.length, 0);
   for (const [env, category] of [
-    [science(async () => Response.json({ ready: false })), "upstream_error"],
-    [science(async () => new Response("down", { status: 503 })), "upstream_error"],
-    [science(timeout), "upstream_timeout"],
-    [science(async () => { throw new Error("binding"); }), "upstream_unavailable"],
-    [{ SCIENCE_INTAKE: { fetch: async () => Response.json({ ready: true, siteKey: "public-key" }) } }, "config_unavailable"],
     [{ ...direct, TURNSTILE_SECRET_KEY: "" }, "config_unavailable"],
+    [{ ...direct, GOOGLE_RELAY_URL: "https://example.org/exec" }, "config_unavailable"],
+    [{ ...direct, EVENTS_SUBMISSION_LIMITER: undefined }, "config_unavailable"],
   ]) {
     const result = await config(env);
     assert.equal(result.status, 503);
@@ -129,9 +108,8 @@ test("the health endpoint names the failed dependency without secrets and writes
     return { status: response.status, body: JSON.parse(text) };
   };
   const points = [];
-  const live = { ...science(async () => Response.json({ ready: true, siteKey: "public-key" })), ...metrics(points) };
+  const live = { ...direct, ...metrics(points) };
   assert.deepEqual(await health(live), { status: 200, body: { ok: true, checks: { intake: "ok", limiter: "ok", metrics: "ok" } } });
-  assert.deepEqual((await health({ ...live, SCIENCE_INTAKE: { fetch: timeout } })).body.checks.intake, "upstream_timeout");
   assert.deepEqual(await health({ ...live, EVENTS_SUBMISSION_LIMITER: undefined }), {
     status: 503, body: { ok: false, checks: { intake: "ok", limiter: "missing", metrics: "ok" } },
   });
