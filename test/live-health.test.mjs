@@ -24,9 +24,9 @@ test('live health names each failed dependency', async () => {
   await assert.rejects(checkLiveHealth({ origin: 'http://events.example.test/', fetcher: answer({}) }), /bare https host/);
 });
 
-test('the hourly health workflow is scheduled, read-only and not a second required check', () => {
+test('the daily health workflow is scheduled, read-only and not a second required check', () => {
   const workflow = readFileSync(new URL('../.github/workflows/production-health.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  assert.match(workflow, /^  schedule:\n    - cron: "23 \* \* \* \*"/m);
+  assert.match(workflow, /^  schedule:\n    - cron: "23 6 \* \* \*"/m);
   assert.match(workflow, /^  workflow_dispatch:/m);
   assert.doesNotMatch(workflow, /pull_request|push:/, 'only the checks workflow runs on pull requests');
   assert.match(workflow, /permissions:\n  contents: read/);

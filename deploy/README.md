@@ -18,7 +18,7 @@ Checked 27 November 2026 against the live domain and `npx wrangler deployments l
 | Aggregate metrics | Enabled since 14 November 2026 (`EVENTS_METRICS_ENABLED`, `events_metrics` dataset, 30/minute limiter); `/api/events/metrics/config` → `enabled: true` | [analytics operations](../docs/ANALYTICS-OPERATIONS.md) |
 | Worker logs | `observability.enabled: false` in the production config, applied on every deploy | `wrangler.production.json` |
 | Previews | `wrangler.json` (`ymg-events-preview`) has no intake binding and metrics off. Version URLs of the production Worker have the binding, but the Science adapter accepts only the `events.ymgconsultingservices.com` origin, so they also report the form unavailable. | `src/science-intake.js` |
-| Alerting | Hourly **Production health** workflow (GitHub emails a failed run) and the Cloudflare monitor on `inquiry_outage` / `intake_not_ready`, tested 26 November 2026 | [analytics operations](../docs/ANALYTICS-OPERATIONS.md#health-endpoint), #129 |
+| Alerting | Daily **Production health** workflow (06:23 UTC) (GitHub emails a failed run) and the Cloudflare monitor on `inquiry_outage` / `intake_not_ready`, tested 26 November 2026 | [analytics operations](../docs/ANALYTICS-OPERATIONS.md#health-endpoint), #129 |
 | Release and rollback | Owner-approved automatic release: a checked squash merge to `main` publishes; the agent or owner who merges records the rollback target and verifies the Cloudflare build | sections below |
 
 What these checks cannot show: mailbox receipt and Reply-To (owner-only check, #129), Science's own logging and retention settings, and provider account settings that have not been read from the dashboard. A successful deployment is not a mailbox-delivery test.
@@ -59,7 +59,7 @@ npx wrangler deployments list --config wrangler.production.json
 - `/` links the English guide and `/it/` the Italian guide, and both served PDFs are byte-identical to this release's `dist/downloads/`;
 - every same-origin script and stylesheet on both homepages and both privacy pages, plus the relative modules those scripts import, matches this release's `dist/` copy (line endings normalized), so a partial asset rollout or a stale edge copy fails the release (#141);
 - `/api/events/config` answers HTTP 200 with `ready: true` and a site key (`--allow-intake-disabled` exists only for previews without form secrets);
-- `/api/events/health` answers HTTP 200 with intake, submission limiter and metrics all `ok`, so a release that drops a binding fails here. The **Production health** workflow repeats this check every hour (`node test/live-health.mjs`; see `docs/ANALYTICS-OPERATIONS.md`);
+- `/api/events/health` answers HTTP 200 with intake, submission limiter and metrics all `ok`, so a release that drops a binding fails here. The **Production health** workflow repeats this check once a day at 06:23 UTC (`node test/live-health.mjs`; see `docs/ANALYTICS-OPERATIONS.md`);
 - `HEAD /` returns 200 with no body.
 
 If any check still fails when the wait runs out, the command exits non-zero, so the Cloudflare build is marked **failed** (visible in Workers & Pages → ymg-events-website → Deployments and on the merge commit's Cloudflare status). The new version is already serving at that point: inspect the failure in the build log and either roll back or ship a corrective PR. Run the same check by hand with:

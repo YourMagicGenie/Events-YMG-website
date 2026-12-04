@@ -72,7 +72,7 @@ test('the production deploy command runs the bounded live smoke after upload', (
   assert.equal(pkg.scripts['deploy:auto'], 'wrangler deploy --config wrangler.production.json && node test/live-smoke.mjs --origin https://events.ymgconsultingservices.com/ --wait 240');
 });
 
-test('post-deploy smoke requires the health report the hourly check reads (#129)', async () => {
+test('post-deploy smoke requires the health report the daily check reads (#129)', async () => {
   const degraded = () => Response.json({ ok: false, checks: { intake: 'ok', limiter: 'ok', metrics: 'unavailable' } }, { status: 503, headers: secure });
   await assert.rejects(run({ fetcher: fakeSite({ '/api/events/health': degraded }) }), /failed: metrics=unavailable/);
   const disabled = () => Response.json({ ready: false }, { status: 503, headers: secure });
