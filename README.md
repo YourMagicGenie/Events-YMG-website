@@ -26,7 +26,7 @@ Production intake is live and aggregate metrics are on. The version, readiness s
 - **Direct relay.** The `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` / `GOOGLE_RELAY_URL` / `GOOGLE_RELAY_SECRET` path in `src/form-handler.js` is kept only for an isolated deployment that has its own secrets. Production does not use it; it is not a recovery path for production.
 - **Previews.** The Science adapter answers only for the `https://events.ymgconsultingservices.com` origin, and `wrangler.json` has no binding, so preview Workers and version URLs report the form unavailable and show the email address instead.
 - **Limits and metrics.** `EVENTS_SUBMISSION_LIMITER` allows five submissions per minute per source IP (approximate per Cloudflare location; namespace IDs must be unique in the account). Aggregate counts are on in production ([analytics operations](docs/ANALYTICS-OPERATIONS.md)).
-- **Monitoring.** The hourly **Production health** workflow and a Cloudflare Analytics Engine monitor alert on intake outages; mailbox receipt can only be confirmed by the owner (#129).
+- **Monitoring.** The daily **Production health** workflow and a Cloudflare Analytics Engine monitor alert on intake outages; mailbox receipt can only be confirmed by the owner (#129).
 
 ## Safety and deployment
 

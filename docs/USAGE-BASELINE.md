@@ -33,7 +33,7 @@ Request mix: about 72% of invocations end in an asset response and the
 rest are Worker-generated (API, health checks, redirects, headers-only
 answers). About a third of asset responses are 4xx, probably scanner
 probes for paths the site does not have (not checked path by path). Traffic comes from Milan first, then many
-data-centre locations, which fits crawlers and the hourly health and smoke
+data-centre locations, which fits crawlers and the health and smoke
 checks as well as visitors.
 
 Account-wide on 26 November at about 10:00 UTC: **920 / 100,000** requests

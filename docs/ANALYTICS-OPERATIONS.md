@@ -70,7 +70,7 @@ answers HTTP 200 only when all three checks pass, otherwise 503:
 `missing`; `metrics` is `ok`, `disabled` (flag off) or `unavailable` (flag on but
 the dataset or limiter binding is missing). It contains no keys, secrets, URLs or
 visitor data. The **Production health** GitHub workflow
-(`.github/workflows/production-health.yml`) calls it hourly at minute 23 with
+(`.github/workflows/production-health.yml`) calls it once a day at 06:23 UTC (07:23 in Italy, 08:23 in summer) with
 `test/live-health.mjs`, and also requires `metrics: "ok"`. Because it runs outside
 Cloudflare, it fails even when the Analytics Engine monitor cannot fire.
 GitHub emails a failed scheduled run to the account that last changed the cron.
@@ -142,10 +142,14 @@ do not export them to a visitor-level system.
 ## Operational limits
 
 - A monitor based on this dataset cannot alert if analytics itself is disabled
-  or its binding is unavailable, or if the Worker cannot run at all. The hourly
+  or its binding is unavailable, or if the Worker cannot run at all. The daily
   **Production health** workflow covers those cases independently, but it cannot
   see a runtime write failure inside a bound dataset, and it notices a problem
-  only at the next hourly run.
+  only at the next daily run, up to about 24 hours later. It was hourly until
+  December 2026; the owner moved it to daily to save GitHub Actions minutes once
+  the repository is private. Its first 20 hourly runs (25 November to
+  4 December 2026) all passed. The hourly `ymg-uptime-monitor` still checks that
+  the homepage answers, but not the inquiry intake.
 - `intake_not_ready` is written once per failed config request, so during an
   outage its count follows page loads, not distinct visitors.
 - The fixed 30/minute metrics limiter is separate from the form submission

@@ -114,7 +114,7 @@ async function intakeReadiness(request, env) {
   return { config: { ready: true, siteKey: env.TURNSTILE_SITE_KEY } };
 }
 
-// Read-only dependency status for the hourly external check (#129). It names
+// Read-only dependency status for the daily external check (#129). It names
 // which dependency failed but carries no keys, secrets, URLs or visitor data,
 // and writes no analytics, so the check never inflates the alert count.
 async function healthResponse(request, env) {

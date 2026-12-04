@@ -109,7 +109,7 @@ export async function runLiveSmoke({ origin, fetcher = fetch, allowIntakeDisable
     assert.equal(body?.ready, true, '/api/events/config: ready is not true');
     assert.ok(body?.siteKey, '/api/events/config: no Turnstile site key');
     log('Inquiry intake ready: true (mailbox delivery is not tested here).');
-    // The dependency report the hourly health workflow checks (#129).
+    // The dependency report the daily health workflow checks (#129).
     await checkLiveHealth({ origin: base.href, fetcher, log });
   }
 
