@@ -20,6 +20,11 @@ test('shared route preserves every event field and delegates token verification 
   const body = new URLSearchParams(await req.text());
   for (const [key,value] of Object.entries({ project: 'Live Events', name: fields.name, email: fields.email, company: fields.business, timeline: fields.timing, problem: fields.idea, 'cf-turnstile-response': fields['cf-turnstile-response'] })) assert.equal(body.get(key),value);
   for (const value of ['Venue partnership', 'Events website', fields.format, fields.guests, fields.budget, 'Language: it']) assert.ok(body.get('existing-data').includes(value));
+  // Dedicated fields drive the email layout; every value fits Science's bounds (type 40, format 100, guests 40, budget 120, source 40, language 10).
+  assert.deepEqual(Object.fromEntries([...body].filter(([key]) => key.startsWith('event-'))), {
+   'event-type': 'Venue partnership', 'event-format': fields.format, 'event-guests': fields.guests,
+   'event-budget': fields.budget, 'event-source': 'Events website', 'event-language': 'it' });
+  assert.equal(body.get('deliverable'), null, 'no filler outcome line');
   return Response.json({ ok: true }, { status: 202 });
  });
  const response = await handleEventsApi(request(), env, () => { throw new Error('No duplicate siteverify or relay call allowed'); });
