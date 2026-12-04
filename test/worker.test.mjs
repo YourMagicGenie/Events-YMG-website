@@ -87,3 +87,13 @@ test("Worker sends non-API requests to static assets and keeps unknown API paths
   assert.equal(unknown.status, 404);
   assert.equal(requests.length, 2, "unknown API routes do not fall through to public HTML assets");
 });
+
+test("the retired /api/events/enquiry alias is gone; only the inquiry address accepts the form", async () => {
+  const worker = createEventsWorker(async () => { throw new Error("must not forward"); });
+  const response = await worker.fetch(new Request("https://events.ymgconsultingservices.com/api/events/enquiry", {
+    method: "POST",
+    headers: { origin: "https://events.ymgconsultingservices.com", "content-type": "application/x-www-form-urlencoded" },
+    body: "name=Jane",
+  }), {});
+  assert.equal(response.status, 404);
+});

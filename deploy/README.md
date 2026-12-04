@@ -43,7 +43,7 @@ At that time the form had no runtime configuration and metrics were off; both ch
 - Checked PR #72 merged commit `ce7c690b3224998a170beac60b7120b3438f3c69`.
 - Cloudflare push-event build `8ce03184-0c66-4d90-895c-da49c668d0eb` succeeded automatically.
 - Active version `7ac94e2c-a6c7-43a0-8310-93625da9529a`, deployment `d5ba90c7-2392-4ad8-928a-f77b52433bf8`, 100% traffic at 07:24 UTC.
-- Public smoke passed; served PDF SHA-256 equals the approved master. Enquiry config returns 503 / `ready:false`, accurately reflecting missing runtime settings. No test enquiry was sent. Metrics remain disabled.
+- Public smoke passed; served PDF SHA-256 equals the approved master. Inquiry config returns 503 / `ready:false`, accurately reflecting missing runtime settings. No test inquiry was sent. Metrics remain disabled.
 
 ## Release verification and rollback
 

@@ -76,3 +76,11 @@ test("HSTS is emitted only for HTTPS requests", async () => {
   assert.equal(plain.headers.get("strict-transport-security"), null);
   assert.equal(secure.headers.get("strict-transport-security"), "max-age=31536000");
 });
+
+test("workers.dev preview copies are kept out of search; the public domain is indexable", () => {
+  const page = () => new Response("<main>Events</main>", { headers: { "content-type": "text/html" } });
+  const preview = withEventsSecurityHeaders(new Request("https://abc123-ymg-events-website.solitary-lake-7935.workers.dev/"), page());
+  assert.equal(preview.headers.get("x-robots-tag"), "noindex, nofollow");
+  const live = withEventsSecurityHeaders(new Request(`${origin}/`), page());
+  assert.equal(live.headers.get("x-robots-tag"), null);
+});
