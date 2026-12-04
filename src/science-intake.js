@@ -28,13 +28,17 @@ export async function submitThroughScience(request, env, fields) {
   const body = new URLSearchParams({
     project: 'Live Events', name: fields.name, email: fields.email,
     company: fields.business, timeline: fields.timing,
-    problem: fields.idea || 'Event inquiry — no additional message supplied.',
+    problem: fields.idea || 'No message added.',
+    // Dedicated event fields: Science lays them out as the email's key facts.
+    'event-type': fields.intent, 'event-format': fields.format, 'event-guests': fields.guests,
+    'event-budget': fields.budget, 'event-source': fields.source, 'event-language': fields.locale,
+    // Kept as a summary for a Science release that predates the event fields;
+    // a current release ignores it when event-type is present.
     'existing-data': [
       `Inquiry type: ${fields.intent}`, `Inquiry source: ${fields.source}`,
       `Event format: ${fields.format}`, `Guest count: ${fields.guests}`,
       `Indicative budget: ${fields.budget || '(not provided)'}`, `Language: ${fields.locale}`,
     ].join('\n'),
-    deliverable: 'Discuss the event brief and next steps with the sender.',
     'cf-turnstile-response': fields.token,
   });
   // Host and Origin remain Events so Science verifies the token's exact frontend
