@@ -18,7 +18,7 @@ Automated checks run Chromium only. This walkthrough covers what needs a real iP
 
 1. **Menu.** Tap the menu button, then tap a section link. The menu should close and the page should land on that section with its heading visible below the sticky header.
 2. **Carousel.** Swipe the event-format cards sideways, then use the arrow buttons. The arrows should stop at the first and last card.
-3. **Card to form.** Tap a card's button (for example "Explore a rooftop evening"). The page should scroll to the form, the format field should show that card's format, and a "Selected event format" line with a **Clear format selection** button should appear.
+3. **Card to form.** Tap a card's button (for example "Explore a rooftop evening"). The page should scroll to the form, and the format field should show that card's format.
 4. **No zoom.** Tap each field (name, email, timing, budget, message, each dropdown). The page must **not** zoom in. If it does, note which field.
 5. **Changing labels.** Pick each "What are you inquiring about?" option in turn. The business field's label, placeholder and help text should change; for a private celebration it becomes optional.
 6. **Errors.** With the spam check done, leave name empty and tap Send. The empty field should be marked and the status line should ask you to check the highlighted fields.

@@ -44,6 +44,7 @@ counted twice. The category is in `blob5`.
 | `inquiry_outage` | `config_unavailable` | Turnstile keys, relay URL/secret or limiter missing; no `cf-connecting-ip` |
 | `inquiry_outage` | `limiter_unavailable` | The Events limiter threw |
 | `inquiry_outage` | `turnstile_unavailable` | siteverify unreachable, timed out or non-2xx |
+| `inquiry_outage` | `turnstile_secret_invalid` | siteverify refused the Worker's `TURNSTILE_SECRET_KEY` (missing or wrong); reset it from the widget |
 | `inquiry_outage` | `upstream_error` | Relay answered non-2xx, non-JSON or not `ok:true` |
 | `inquiry_outage` | `upstream_timeout` | The 20 s relay timeout fired |
 | `inquiry_outage` | `upstream_unavailable` | The relay fetch threw |

@@ -1253,11 +1253,8 @@ try {
     await action.click();
     assert.equal(await mobile.locator("#format").inputValue(), route.format, `slide ${index + 1} preselects ${route.format}`);
     assert.equal(await mobile.locator("#intent").inputValue(), route.intent, `slide ${index + 1} chooses the matching inquiry path`);
-    assert.equal(await mobile.locator("#format-context").isVisible(), true, `slide ${index + 1} shows its selected event format beside the form`);
-    assert.equal(await mobile.locator("#format-context-status").textContent(), `Selected event format: ${route.format}`, `slide ${index + 1} names the chosen format for assistive technology`);
+    assert.equal(await mobile.locator("#format-context, #clear-format").count(), 0, "the dropdown alone shows the chosen format; no repeated status line or clear link");
     assert.equal(await mobile.locator("#brief").evaluate(form => new FormData(form).get("format")), route.format, `slide ${index + 1} puts its selected format in the direct-send form payload`);
-    assert.ok((await mobile.locator("#clear-format").boundingBox()).height >= 44, "the clear-format action has a comfortable touch target");
-    assert.equal(await mobile.locator("#clear-format").textContent(), "Clear format selection", "the clear action has a clear English label");
     assert.equal(await mobile.locator("#business").evaluate(input => input.required), route.required, `${route.intent} asks for an organization name only when required`);
     if (route.intent === "private_celebration") {
       assert.match(await mobile.locator("#business-label").textContent(), /Preferred venue or location \(optional\)/, "private hosts see an optional location field, not an ownership claim");
@@ -1268,16 +1265,9 @@ try {
       assert.equal(await mobile.locator("#business-label").textContent(), "Company or team *", "corporate hosts see a company/team field");
       await mobile.screenshot({ path: resolve(screenshotRoot, "corporate-inquiry-390px.png"), fullPage: true });
     }
-    if (index === 0) {
-      await mobile.keyboard.press("Tab");
-      assert.equal(await mobile.evaluate(() => document.activeElement.id), "clear-format", "keyboard users can reach the selected-format clear action");
-      await mobile.keyboard.press("Enter");
-      assert.equal(await mobile.evaluate(() => document.activeElement.id), "format", "clearing a format returns focus to the editable format control");
-    } else {
-      await mobile.locator("#clear-format").click();
-    }
+    if (index === 0) assert.equal(await mobile.evaluate(() => document.activeElement.id), "format", "choosing a card focuses the editable format control");
+    await mobile.locator("#format").selectOption("");
     assert.equal(await mobile.locator("#format").inputValue(), "", `slide ${index + 1} can be cleared for a generic inquiry`);
-    assert.equal(await mobile.locator("#format-context").isVisible(), false, `slide ${index + 1} no longer claims a selected concept after clearing`);
     assert.equal(await mobile.locator("#intent").inputValue(), route.intent, `clearing slide ${index + 1} preserves the inquiry path`);
     assert.equal(await mobile.locator("#brief").evaluate(form => new FormData(form).get("format")), "", `clearing slide ${index + 1} sends an empty format for path-aware generic fallback`);
   }
@@ -1298,7 +1288,7 @@ try {
   assert.equal((await formatState(mobile)).sent, "Wine pairing", "a format chosen before the inquiry type is kept");
   await mobile.locator("#intent").selectOption("private_celebration");
   assert.equal((await formatState(mobile)).sent, "Wine pairing", "an explicit format survives inquiry-type changes");
-  await mobile.locator("#clear-format").click();
+  await mobile.locator("#format").selectOption("");
   await mobile.locator("#intent").selectOption("venue_partnership");
   assert.equal((await formatState(mobile)).sent, "", "a cleared format stays cleared when the type changes");
   await mobile.goto(baseUrl, { waitUntil: "load" });
@@ -1319,9 +1309,7 @@ try {
     "private celebration keeps the venue optional");
 
   await mobile.locator("#format").selectOption("Wine pairing");
-  assert.equal(await mobile.locator("#format-context").isVisible(), true, "a manually changed event format remains explicit");
-  assert.match(await mobile.locator("#format-context-status").textContent(), /Wine pairing/);
-  await mobile.locator("#clear-format").click();
+  await mobile.locator("#format").selectOption("");
   assert.equal(await mobile.locator("#format").inputValue(), "", "a manually selected event format can also be cleared");
   await mobile.getByRole("link", { name: "Explore a partnership" }).click();
   assert.equal(await mobile.locator("#intent").inputValue(), "venue_partnership", "the venue partnership CTA preselects the venue pathway");
@@ -1420,10 +1408,8 @@ try {
   await ItalianRooftopButton.click();
   assert.equal(await mobile.locator("#format").inputValue(), "Rooftop evenings", "Italian card text keeps the accepted backend value");
   assert.equal(await mobile.locator("#intent").inputValue(), "venue_partnership", "the Italian card chooses the venue partnership pathway");
-  assert.equal(await mobile.locator("#format-context").isVisible(), true, "the Italian route shows its selected event format");
-  assert.equal(await mobile.locator("#format-context-status").textContent(), "Format selezionato: Serate in terrazza", "the Italian context summary is localized while preserving the canonical backend value");
-  assert.equal(await mobile.locator("#clear-format").textContent(), "Rimuovi il format selezionato", "the Italian clear action is localized");
-  await mobile.locator("#clear-format").click();
+  assert.equal((await mobile.locator("#format option:checked").textContent()).trim(), "Serate in terrazza", "the Italian dropdown shows the localized format while sending the canonical value");
+  await mobile.locator("#format").selectOption("");
   assert.equal(await mobile.locator("#format").inputValue(), "", "Italian users can remove a selected format");
   assert.equal(await mobile.locator("#intent").inputValue(), "venue_partnership", "clearing an Italian format preserves the venue inquiry path");
   assert.equal(await mobile.locator("#business-label").textContent(), "Locale o location *", "Italian venue field explains its purpose");

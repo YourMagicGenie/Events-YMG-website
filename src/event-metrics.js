@@ -35,6 +35,7 @@ export const OUTAGE_CATEGORIES = new Set([
   "config_unavailable",
   "limiter_unavailable",
   "turnstile_unavailable",
+  "turnstile_secret_invalid",
   "upstream_error",
   "upstream_timeout",
   "upstream_unavailable",

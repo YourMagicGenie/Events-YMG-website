@@ -769,24 +769,20 @@ test("venue, corporate and private inquiries have explicit localized routes and 
   assert.match(italianPrivacy, /nome, indirizzo email per la risposta, tipo di richiesta, azienda o location/);
 });
 
-test("event format context is bilingual, explicit, clearable and sent through the existing form field", () => {
+test("event format is chosen and cleared in its own dropdown and sent through the existing form field", () => {
   const interactions = readFileSync(new URL("../dist/assets/site-interactions.js", import.meta.url), "utf8");
   const messages = readFileSync(new URL("../dist/assets/i18n.js", import.meta.url), "utf8");
   const handler = readFileSync(new URL("../src/form-handler.js", import.meta.url), "utf8");
 
   for (const page of [html, italianHtml]) {
     assert.match(page, /<select id="format" name="format">/);
-    assert.match(page, /<div class="format-context" id="format-context" hidden>/);
-    assert.match(page, /id="format-context-status" role="status" aria-live="polite" aria-atomic="true"/);
-    assert.match(page, /<button type="button" id="clear-format">/);
+    assert.doesNotMatch(page, /format-context|clear-format/, "no repeated format status line or clear link");
     assert.match(page, /<select id="format" name="format"><option(?: value="Let’s explore a partnership")?>[^<]*<\/option><option value="" selected>/, "the neutral format is the initial selection (#133)");
     assert.equal((page.match(/<select id="format"[^]*?<\/select>/)[0].match(/ selected/g) || []).length, 1, "only the neutral format is preselected");
-    assert.match(homeCss, /\.format-context button\{min-height:44px/);
   }
-  assert.match(messages, /selectedFormatPrefix: "Selected event format:"/);
-  assert.match(messages, /selectedFormatPrefix: "Format selezionato:"/);
-  assert.match(interactions, /selectedFromConcept = true/);
-  assert.match(interactions, /format\.value = ""/);
+  assert.doesNotMatch(homeCss, /format-context/);
+  assert.doesNotMatch(messages, /selectedFormatPrefix|clearFormat/);
+  assert.match(interactions, /format\.value = button\.dataset\.concept/);
   assert.match(interactions, /new FormData\(form\)/);
   assert.match(handler, /\{ label: "Format", value: format \|\| notGiven \}/);
 });
