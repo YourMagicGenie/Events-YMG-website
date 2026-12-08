@@ -15,7 +15,7 @@ test("Worker routes configuration requests to the Events handler", async () => {
   const worker = createEventsWorker();
   const response = await worker.fetch(new Request(origin + "/api/events/config"), env);
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { ready: true, siteKey: "test-site-key" });
+  assert.deepEqual(await response.json(), { ready: true, siteKey: "test-site-key", action: "events_inquiry" });
 });
 
 test("Worker exposes the privacy-gated metrics configuration without enabling collection by default", async () => {
@@ -60,7 +60,7 @@ test("Worker routes inline submissions through Turnstile and the shared relay", 
   assert.equal(calls.length, 2);
   const message = JSON.parse(calls[1].options.body);
   assert.equal(message.replyTo, "jane@example.org");
-  assert.equal(message.subject, "New YMG Events inquiry — Venue partnership — Supper Club — Jane Doe");
+  assert.equal(message.subject, "New Live Events inquiry · Venue partnership — Jane Doe (Terrace Genova)");
   assert.match(message.text, /Supper Club/);
   assert.match(message.text, /A dinner with live music/);
 });
