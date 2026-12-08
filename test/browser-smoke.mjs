@@ -126,6 +126,25 @@ try {
     assert.ok(response.headers.get("content-type").startsWith(contentType), `${path} has the correct content type`);
   }
 
+  // Owner request (8 Dec 2026): each path's help line under the business field
+  // stays on one line, so choosing a path never pushes the form down a row.
+  const wrappedHelp = [];
+  for (const width of widths) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    for (const path of ["/", "/it/"]) {
+      await page.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      for (const intentValue of ["venue_partnership", "corporate_event", "private_celebration"]) {
+        await page.locator("#intent").selectOption(intentValue);
+        const lines = await page.locator("#business-help").evaluate(help => help.getBoundingClientRect().width <= 1 ? 1 : Math.round(help.getBoundingClientRect().height / parseFloat(getComputedStyle(help).lineHeight)));
+        if (lines !== 1) wrappedHelp.push(`${path} ${intentValue} at ${width}px: ${await page.locator("#business-help").textContent()}`);
+      }
+    }
+    await context.close();
+  }
+  assert.deepEqual(wrappedHelp, [], "every business help line stays on one line");
+
   for (const width of widths) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     await context.route("https://fonts.googleapis.com/**", route => route.abort());
@@ -1258,7 +1277,7 @@ try {
     assert.equal(await mobile.locator("#business").evaluate(input => input.required), route.required, `${route.intent} asks for an organization name only when required`);
     if (route.intent === "private_celebration") {
       assert.match(await mobile.locator("#business-label").textContent(), /Preferred venue or location \(optional\)/, "private hosts see an optional location field, not an ownership claim");
-      assert.match(await mobile.locator("#business-help").textContent(), /do not need to have chosen a venue/);
+      assert.match(await mobile.locator("#business-help").textContent(), /No venue yet\? That’s fine\./);
       await mobile.screenshot({ path: resolve(screenshotRoot, "private-inquiry-390px.png"), fullPage: true });
     }
     if (route.intent === "corporate_event") {
