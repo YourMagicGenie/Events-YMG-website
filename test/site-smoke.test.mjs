@@ -761,8 +761,8 @@ test("venue, corporate and private inquiries have explicit localized routes and 
   assert.match(italian, /data-concept="Private celebrations" data-intent="private_celebration"/);
   assert.match(italian, /data-concept="Corporate Social" data-intent="corporate_event"/);
   assert.match(interactions, /business\.required = selected === "venue_partnership" \|\| selected === "corporate_event"/);
-  assert.match(interactions, /You do not need to have chosen a venue before getting in touch/);
-  assert.match(interactions, /Non serve avere già scelto una location per inviare la richiesta/);
+  assert.match(interactions, /No venue yet\? That’s fine\./);
+  assert.match(interactions, /Nessuna location ancora\? Va bene\./);
   assert.match(handler, /heading: `\$\{INQUIRY_TYPES\.get\(intent\)\} inquiry`/);
   assert.match(handler, /eventsNotificationSubject\(name, intent, business\)/);
   assert.match(englishPrivacy, /name, reply email, inquiry type, organization or venue/);
