@@ -64,6 +64,8 @@ test("each attempt records exactly one outcome, and relay or Turnstile failures 
     [relay(() => { throw new TypeError("network"); }), 503, [["inquiry_outage", "upstream_unavailable"]]],
     [async () => { throw new TypeError("network"); }, 503, [["inquiry_outage", "turnstile_unavailable"]]],
     [async () => Response.json({ success: false }), 403, [["inquiry_failure", "turnstile_rejected"]]],
+    [async () => Response.json({ success: false, "error-codes": ["invalid-input-secret"] }, { status: 400 }), 503, [["inquiry_outage", "turnstile_secret_invalid"]]],
+    [async () => new Response("bad gateway", { status: 502 }), 503, [["inquiry_outage", "turnstile_unavailable"]]],
   ];
   for (const [fetcher, status, expected] of cases) {
     const result = await submit(direct, fetcher);

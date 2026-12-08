@@ -154,7 +154,7 @@ async function audit(url, profile, executablePath, label) {
     await page.evaluate(() => { window.__eventsInteractionEntries.length = 0; });
     await flow.startTimespan({ name: "Select an event format" });
     await button.click();
-    await page.waitForFunction(() => document.querySelector(".format-context")?.hidden === false, { timeout: 5_000 });
+    await page.waitForFunction(() => document.querySelector("#format")?.value === "Rooftop evenings", { timeout: 5_000 });
     await new Promise((resolve) => setTimeout(resolve, 100));
     const observedInteraction = await page.evaluate(() => ({
       supported: window.__eventsSupportsInteractionTiming,

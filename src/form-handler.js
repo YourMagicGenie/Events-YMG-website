@@ -273,6 +273,7 @@ export async function handleEventsApi(request, env, fetcher = fetch) {
   const verifyParams = new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token });
   verifyParams.set("remoteip", remoteIp);
   let challenge;
+  let turnstileCategory = "turnstile_unavailable";
   try {
     const response = await fetcher(VERIFY_URL, {
       method: "POST",
@@ -280,10 +281,16 @@ export async function handleEventsApi(request, env, fetcher = fetch) {
       body: verifyParams.toString(),
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) throw new Error("Turnstile unreachable");
+    if (!response.ok) {
+      // siteverify answers 400 when our own secret is wrong; name that apart
+      // from an outage so a mis-set Worker secret is easy to spot.
+      const codes = (await response.json().catch(() => null))?.["error-codes"] || [];
+      if (codes.includes("invalid-input-secret") || codes.includes("missing-input-secret")) turnstileCategory = "turnstile_secret_invalid";
+      throw new Error("Turnstile unreachable");
+    }
     challenge = await response.json();
   } catch {
-    outage("turnstile_unavailable");
+    outage(turnstileCategory);
     return json(503, { ok: false, error: "Spam protection is temporarily unavailable." });
   }
   if (!challenge.success || challenge.hostname !== url.hostname || challenge.action !== "events_inquiry") {

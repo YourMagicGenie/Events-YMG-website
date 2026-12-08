@@ -66,9 +66,6 @@ const businessHelp = document.getElementById("business-help");
 const ideaLabel = document.getElementById("idea-label");
 const idea = document.getElementById("idea");
 const format = document.getElementById("format");
-const formatContext = document.getElementById("format-context");
-const formatContextStatus = document.getElementById("format-context-status");
-const clearFormat = document.getElementById("clear-format");
 const pathCopy = messages.turnstileLanguage === "it" ? {
   businessInitial: "Seleziona prima il tipo di richiesta",
   businessPlaceholder: "Scegli il tipo di richiesta per adattare questo campo",
@@ -124,7 +121,6 @@ const pathCopy = messages.turnstileLanguage === "it" ? {
 };
 
 let previousIntent = "";
-let selectedFromConcept = false;
 // The format starts neutral (#133). A type-specific default is applied only
 // until the visitor picks, clears or prefills a format themselves.
 let formatChosen = false;
@@ -162,37 +158,11 @@ const updateInquiryPath = () => {
   previousIntent = selected;
 };
 
-const renderFormatContext = () => {
-  const selectedFormat = format?.value || "";
-  const defaultFormat = formatChosen ? "" : pathCopy.defaults[intent?.value] || "";
-  const isSpecificChoice = selectedFormat && selectedFormat !== defaultFormat;
-  const showContext = Boolean(selectedFormat) && (selectedFromConcept || isSpecificChoice);
-  formatContext.hidden = !showContext;
-  if (showContext) {
-    const optionLabel = format.selectedOptions[0]?.textContent.trim() || selectedFormat;
-    formatContextStatus.textContent = `${messages.selectedFormatPrefix} ${optionLabel}`;
-  }
-};
-
-intent?.addEventListener("change", () => {
-  updateInquiryPath();
-  selectedFromConcept = false;
-  renderFormatContext();
-});
+intent?.addEventListener("change", updateInquiryPath);
 updateInquiryPath();
-renderFormatContext();
-if (clearFormat) clearFormat.textContent = messages.clearFormat;
 
 format?.addEventListener("change", () => {
   formatChosen = true;
-  selectedFromConcept = false;
-  renderFormatContext();
-});
-clearFormat?.addEventListener("click", () => {
-  selectedFromConcept = false;
-  format.value = "";
-  format.dispatchEvent(new Event("change", { bubbles: true }));
-  format.focus({ preventScroll: true });
 });
 
 document.querySelectorAll("[data-concept]").forEach(button => {
@@ -203,8 +173,6 @@ document.querySelectorAll("[data-concept]").forEach(button => {
     }
     format.value = button.dataset.concept;
     formatChosen = true;
-    selectedFromConcept = true;
-    renderFormatContext();
     document.getElementById("inquire").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
     format.focus({ preventScroll: true });
   });
