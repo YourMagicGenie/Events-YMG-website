@@ -57,7 +57,7 @@ test("owner-approved English hero and Approach copy is exact and stays distinct 
   // 26 Nov 2026: the owner removed the "Beautifully hosted / Anything but quiet" section.
   for (const page of [html, italianHtml]) {
     assert.ok(!page.includes('id="approach"') && !page.includes("Anything but quiet") && !page.includes("tutt’altro che sottotono"));
-    assert.match(page, /<div class="heading-row"><h2>[^<]*<em>[^<]*<\/em><\/h2><p class="concepts-intro">YMG Events /);
+    assert.match(page, /<div class="heading-row"><h2 id="concepts-title">[^<]*<em>[^<]*<\/em><\/h2><p class="concepts-intro">YMG Events /);
   }
 });
 
@@ -789,8 +789,8 @@ test("event format is chosen and cleared in its own dropdown and sent through th
 
 test("partnership pitch is concise, localized and avoids unsupported commitments", () => {
   const italian = readFileSync(new URL("../dist/it/index.html", import.meta.url), "utf8");
-  assert.match(html, /<h2>Your venue\.<br><em class="single-line">Tailored to your night\.<\/em><\/h2>/);
-  assert.match(italian, /<h2>La tua location\.<br><em class="single-line">Su misura per la tua serata\.<\/em><\/h2>/);
+  assert.match(html, /<h2 id="partners-title">Your venue\.<br><em class="single-line">Tailored to your night\.<\/em><\/h2>/);
+  assert.match(italian, /<h2 id="partners-title">La tua location\.<br><em class="single-line">Su misura per la tua serata\.<\/em><\/h2>/);
   assert.match(html, /Decide who you want to welcome and design an experience that will bring them through your doors\./);
   assert.match(html, /Every venue requires a unique touch to set it apart\./);
   assert.match(italian, /Ogni locale merita un tocco che lo distingua\./);

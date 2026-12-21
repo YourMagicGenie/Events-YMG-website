@@ -21,11 +21,15 @@ if (deck) {
     next.setAttribute("aria-disabled", String(atEnd));
     const deckLeft = deck.getBoundingClientRect().left;
     const firstVisible = cards.findIndex(card => card.getBoundingClientRect().right > deckLeft + 2);
-    status.textContent = messages.formatStatus(Math.max(firstVisible, 0) + 1, cards.length);
+    // Safari resizes the window whenever its toolbar collapses; rewriting the same
+    // text would make the live region announce it again.
+    const position = messages.formatStatus(Math.max(firstVisible, 0) + 1, cards.length);
+    if (status.textContent !== position) status.textContent = position;
   };
 
-  const moveDeck = direction => {
-    const currentCard = document.activeElement.closest?.(".concept");
+  // Only arrow keys pressed inside a card move focus to the next one. Safari does
+  // not focus a tapped button, so the arrows must not rely on activeElement.
+  const moveDeck = (direction, currentCard = null) => {
     if (currentCard) {
       const currentIndex = cards.indexOf(currentCard);
       const target = cards[currentIndex + direction];
@@ -48,8 +52,9 @@ if (deck) {
   });
   deck.addEventListener("keydown", event => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    moveDeck(event.key === "ArrowRight" ? 1 : -1);
+    moveDeck(event.key === "ArrowRight" ? 1 : -1, event.target.closest(".concept"));
   });
   deck.addEventListener("scroll", () => {
     window.clearTimeout(statusTimer);
@@ -199,6 +204,12 @@ if (form) {
   let turnstileToken = "";
   let widgetId = null;
   let submitting = false;
+  // Turnstile re-verifies and expires on its own after a send. The result, and
+  // its email link, stays until the visitor sends again.
+  let showingResult = false;
+  const setVerificationFeedback = (...args) => {
+    if (!showingResult) setFeedback(...args);
+  };
   let validationFeedback = null;
   let currentFeedback = { message: feedback.textContent, state: "", mail: false };
 
@@ -303,21 +314,21 @@ if (form) {
           challengeReady = true;
           showVerification(false);
           submit.disabled = false;
-          if (feedback.dataset.state !== "success") setFeedback(messages.turnstileReady);
+          setVerificationFeedback(messages.turnstileReady);
         },
         "expired-callback": () => {
           turnstileToken = "";
           showVerification(true);
           challengeReady = false;
           submit.disabled = true;
-          setFeedback(messages.turnstileExpired, "error");
+          setVerificationFeedback(messages.turnstileExpired, "error");
         },
         "error-callback": () => {
           turnstileToken = "";
           showVerification(true);
           challengeReady = false;
           submit.disabled = true;
-          setFeedback(messages.turnstileError, "error", { mail: true });
+          setVerificationFeedback(messages.turnstileError, "error", { mail: true });
         },
       });
     } catch {
@@ -336,6 +347,8 @@ if (form) {
     }
 
     submitting = true;
+    showingResult = false;
+    const sentFromButton = document.activeElement === submit;
     submit.disabled = true;
     form.setAttribute("aria-busy", "true");
     submitLabel.textContent = messages.sending;
@@ -347,6 +360,9 @@ if (form) {
       setFeedback(messages.failed, "error", { mail: true });
     } finally {
       submitting = false;
+      showingResult = true;
+      // Disabling the button dropped its focus; continue at the result instead.
+      if (sentFromButton && [document.body, submit].includes(document.activeElement)) feedback.focus();
       form.removeAttribute("aria-busy");
       submitLabel.textContent = messages.submit;
       turnstileToken = "";
