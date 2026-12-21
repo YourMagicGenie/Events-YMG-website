@@ -1199,6 +1199,91 @@ try {
   assert.equal(await verification.locator("#submit-inquiry").isDisabled(), false, "a fresh verification re-enables retry after a failed send");
   await verification.close();
 
+  // #136: what a screen-reader or Safari visitor meets around sending and the
+  // carousel. element.click() activates a control without focusing it, which is
+  // how Safari taps and assistive technology behave.
+  for (const locale of ["/", "/it/"]) {
+    const assistive = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    let inquiryStatus = 503;
+    await assistive.addInitScript(() => {
+      window.__resets = 0;
+      window.turnstile = {
+        render(selector, options) { window.__callbacks = options; return "test-widget"; },
+        reset() { window.__resets += 1; },
+      };
+    });
+    await assistive.route("**/api/events/config", route => route.fulfill({ json: { ready: true, siteKey: "test-sitekey", action: "events_inquiry" } }));
+    await assistive.route("**/api/events/inquiry", route => route.fulfill({ status: inquiryStatus, json: { ok: inquiryStatus === 200 } }));
+    await assistive.goto(baseUrl + locale, { waitUntil: "load" });
+    await assistive.waitForFunction(() => Boolean(window.__callbacks));
+    const turnstileEvent = (name, ...values) => assistive.evaluate(([callback, args]) => window.__callbacks[callback](...args), [name, values]);
+    const feedback = assistive.locator("#form-feedback");
+    const activeId = () => assistive.evaluate(() => document.activeElement.id);
+
+    for (const id of ["offer", "concepts", "partners", "inquire"]) {
+      const names = await assistive.evaluate(section => {
+        const element = document.getElementById(section);
+        const heading = document.getElementById(element.getAttribute("aria-labelledby"));
+        return { named: Boolean(heading?.textContent.trim()), own: heading === element.querySelector("h2") };
+      }, id);
+      assert.deepEqual(names, { named: true, own: true }, `${locale} #${id}: a jump target is announced by its own heading`);
+    }
+
+    assert.equal(await assistive.evaluate(async () => {
+      let rewrites = 0;
+      const observer = new MutationObserver(records => { rewrites += records.length; });
+      observer.observe(document.querySelector("#deck-status"), { childList: true, characterData: true, subtree: true });
+      for (let index = 0; index < 3; index += 1) window.dispatchEvent(new Event("resize"));
+      await new Promise(done => setTimeout(done, 50));
+      observer.disconnect();
+      return rewrites;
+    }), 0, `${locale}: Safari's toolbar resizes do not re-announce an unchanged carousel position`);
+    await assistive.evaluate(() => {
+      document.querySelector("[data-concept]").focus();
+      document.querySelector("#deck-next").click();
+    });
+    await assistive.waitForFunction(() => document.querySelector("#deck-status").textContent.startsWith("Format 2 "));
+    assert.equal(await assistive.evaluate(() => document.activeElement.dataset.concept), "Rooftop evenings", `${locale}: an arrow tap scrolls the cards without moving focus into another card`);
+    assert.equal(await assistive.evaluate(() => document.querySelector("#concept-deck").dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, bubbles: true, cancelable: true }))), true, `${locale}: Alt+Left stays the browser's Back shortcut`);
+
+    await assistive.locator("#intent").selectOption("private_celebration");
+    await assistive.locator("#name").fill("Test Sender");
+    await assistive.locator("#email").fill("sender@example.com");
+    await turnstileEvent("callback", "token-fails");
+    await assistive.locator("#submit-inquiry").focus();
+    await assistive.keyboard.press("Enter");
+    await assistive.waitForFunction(() => window.__resets === 1);
+    assert.equal(await activeId(), "form-feedback", `${locale}: focus moves to the failure instead of being lost with the disabled button`);
+    const failure = await feedback.textContent();
+    for (const [name, value] of [["callback", "token-refreshed"], ["expired-callback"], ["error-callback"], ["callback", "token-again"]]) {
+      await turnstileEvent(name, value);
+      assert.equal(await feedback.textContent(), failure, `${locale}: ${name} keeps the failed-send message`);
+      await assertMailFallback(assistive, `${locale} failed send after ${name}`);
+    }
+
+    inquiryStatus = 200;
+    await assistive.locator("#submit-inquiry").focus();
+    await assistive.keyboard.press("Enter");
+    await assistive.waitForFunction(() => window.__resets === 2);
+    assert.equal(await activeId(), "form-feedback", `${locale}: focus moves to the confirmation`);
+    const confirmation = await feedback.textContent();
+    assert.notEqual(confirmation, failure, `${locale}: a retry replaces the earlier failure`);
+    for (const [name, value] of [["callback", "token-after-success"], ["expired-callback"], ["error-callback"]]) {
+      await turnstileEvent(name, value);
+      assert.equal(await feedback.textContent(), confirmation, `${locale}: ${name} keeps the confirmation`);
+      assert.equal(await feedback.getAttribute("data-state"), "success", `${locale}: ${name} cannot turn a sent inquiry into an error`);
+    }
+
+    // A visitor who has already moved on keeps their place.
+    await turnstileEvent("callback", "token-moved-on");
+    await assistive.locator("#guests").focus();
+    await assistive.evaluate(() => document.querySelector("#submit-inquiry").click());
+    await assistive.waitForFunction(() => window.__resets === 3);
+    assert.equal(await activeId(), "guests", `${locale}: the result does not pull focus from another field`);
+    await assistive.close();
+  }
+
   // #134: direct buyer routes in the homepage offer summary, keyboard-driven at phone width.
   const offerRoutes = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await offerRoutes.route("https://fonts.googleapis.com/**", route => route.abort());
