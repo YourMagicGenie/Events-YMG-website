@@ -659,6 +659,16 @@ test("inquiry form collects reply email and submits inline through the Worker", 
 
 
 
+test("the email field and the Worker accept the same addresses", () => {
+  const workerSource = readFileSync(new URL("../src/form-handler.js", import.meta.url), "utf8");
+  const workerPattern = workerSource.match(/\/\^(.+)\$\/\.test\(value\)/)[1];
+  for (const page of [html, italianHtml]) {
+    const [, pattern, hint] = page.match(/<input required id="email"[^>]* pattern="([^"]+)" title="([^"]+)">/);
+    assert.equal(pattern, workerPattern, "the browser refuses exactly what the Worker would refuse");
+    assert.ok(hint.includes("@"), "the browser's error shows an example address");
+  }
+});
+
 test("inquiry controls expose bilingual required guidance and accessible states", () => {
   const italian = readFileSync(new URL("../dist/it/index.html", import.meta.url), "utf8");
   const interactions = readFileSync(new URL("../dist/assets/site-interactions.js", import.meta.url), "utf8");
