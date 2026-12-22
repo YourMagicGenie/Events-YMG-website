@@ -1247,6 +1247,26 @@ try {
     assert.equal(await assistive.evaluate(() => document.querySelector("#concept-deck").dispatchEvent(
       new KeyboardEvent("keydown", { key: "ArrowLeft", altKey: true, bubbles: true, cancelable: true }))), true, `${locale}: Alt+Left stays the browser's Back shortcut`);
 
+    // What the Worker refuses is stopped at the field, before anything is sent:
+    // otherwise the visitor only reads that receipt could not be confirmed.
+    let refusedSends = 0;
+    const countSend = request => { if (request.url().endsWith("/api/events/inquiry")) refusedSends += 1; };
+    assistive.on("request", countSend);
+    await turnstileEvent("callback", "token-unused");
+    for (const [intentValue, values, invalid] of [
+      ["venue_partnership", { name: "Test Sender", email: "sender@example", business: "Test Venue" }, "email"],
+      ["venue_partnership", { name: "   ", email: "sender@example.com", business: "Test Venue" }, "name"],
+      ["corporate_event", { name: "Test Sender", email: "sender@example.com", business: "   " }, "business"],
+    ]) {
+      await assistive.locator("#intent").selectOption(intentValue);
+      for (const [id, value] of Object.entries(values)) await assistive.locator(`#${id}`).fill(value);
+      await assistive.locator("#submit-inquiry").click();
+      assert.deepEqual(await assistive.locator("#brief [aria-invalid='true']").evaluateAll(fields => fields.map(field => field.id)), [invalid], `${locale}: only the ${invalid} field the Worker would refuse is marked`);
+      assert.equal(await activeId(), invalid, `${locale}: focus moves to the ${invalid} field to correct`);
+    }
+    assert.equal(refusedSends, 0, `${locale}: an inquiry the Worker would refuse is not sent`);
+    assistive.off("request", countSend);
+
     await assistive.locator("#intent").selectOption("private_celebration");
     await assistive.locator("#name").fill("Test Sender");
     await assistive.locator("#email").fill("sender@example.com");

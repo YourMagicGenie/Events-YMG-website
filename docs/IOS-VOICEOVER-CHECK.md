@@ -15,6 +15,12 @@ A second pass on 21 December 2026 ran the English and Italian pages in Playwrigh
 - **Repeated carousel announcements.** Safari resizes the window when its toolbar collapses, and each resize rewrote "Format N of M" in the live region. It is now written only when it changes.
 - **Carousel arrows could move focus into a card.** Safari does not focus a tapped button, so the arrows acted on the previously focused card. Only arrow keys pressed inside a card move focus now. Alt, Ctrl, Cmd or Shift with an arrow key is left to the browser and screen reader.
 
+On 22 December 2026, sending the form through the real Worker code with a mocked email relay found one more, also covered in Chromium:
+
+- **Some mistakes looked like a failed send.** The form accepted an email without its ending (`name@gmail`) and a name or venue made only of spaces, but the Worker refused them. The visitor read "We couldn't confirm whether your inquiry was received" and no field was marked. The field is now marked before anything is sent.
+
+**The partnership link that once did not jump (#169):** not reproduced. The Italian link jumped to the form in about 390 of 390 repeated taps in Playwright's WebKit, including during page load, with reduced motion and with the original script. That script waited a fixed 700 ms, and a jump took up to about 330 ms on a busy laptop, so a slow test run is the likely cause but is not proven.
+
 ## Setup
 
 - iPhone with current iOS, Safari, no content blockers. Write down the model and iOS version.
@@ -30,7 +36,7 @@ A second pass on 21 December 2026 ran the English and Italian pages in Playwrigh
 3. **Card to form.** Tap a card's button (for example "Explore a rooftop evening"). The page should scroll to the form, and the format field should show that card's format.
 4. **No zoom.** Tap each field (name, email, timing, budget, message, each dropdown). The page must **not** zoom in. If it does, note which field.
 5. **Changing labels.** Pick each "What are you inquiring about?" option in turn. The business field's label, placeholder and help text should change; for a private celebration it becomes optional.
-6. **Errors.** With the spam check done, leave name empty and tap Send. The empty field should be marked and the status line should ask you to check the highlighted fields.
+6. **Errors.** With the spam check done, leave name empty and tap Send. The empty field should be marked and the status line should ask you to check the highlighted fields. Do the same with the email `name@gmail`: the email field should be marked, and nothing should be sent.
 7. **Spam check.** The Cloudflare check should appear and complete, and the status should say you can send. Leave the page for over five minutes and come back: it should say the check expired.
 8. **Guide links.** Tap the partnership PDF on each language page: English opens the English guide, Italian opens the Italian guide.
 9. **Email fallback.** Turn on Airplane Mode and reload (or note this as not tested). The status should say online inquiries are unavailable and show a tappable email address.

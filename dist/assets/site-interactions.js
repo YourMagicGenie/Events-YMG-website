@@ -253,6 +253,8 @@ if (form) {
   const updateFieldValidity = event => {
     const control = event.target;
     if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement)) return;
+    // The Worker trims text, so a field holding only spaces counts as empty here too.
+    if (event.type === "change" && control instanceof HTMLInputElement && !control.value.trim()) control.value = "";
     if (!control.disabled && control.validity.valid) control.removeAttribute("aria-invalid");
     restoreFeedbackIfValid();
   };
