@@ -70,6 +70,7 @@ html:not(.js) .evening-choices, html:not(.js) #evening-share { display: none; }
 html:not(.js) .evening-layout { grid-template-columns: minmax(0, 1fr); }
 
 @media (max-width: 1100px) {
+  .evening-around { grid-template-columns: minmax(0, 1fr); }
   .evening-moment dl { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .evening-moment dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
   .evening-moment dt { margin: 1px 0 0; }
@@ -77,7 +78,6 @@ html:not(.js) .evening-layout { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 850px) {
   .evening-layout { grid-template-columns: minmax(0, 1fr); }
   .evening-choices { position: static; }
-  .evening-around { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 540px) {
   .evening-moment { grid-template-columns: 66px minmax(0, 1fr); gap: 0 12px; }
