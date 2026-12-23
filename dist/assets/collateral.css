@@ -15,6 +15,21 @@
 }
 .partnerships .partnership-download:hover { background: #d5b47e; border-color: #d5b47e; color: #111e1e; }
 .partnerships .partnership-download:focus-visible { outline: 3px solid #f0d28f; outline-offset: 4px; }
+/* Link to the example evening, and the note shown when it fills in the form. */
+.partnership-evening {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  color: #e9d8bb;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.partnership-evening:hover { color: #fff; }
+.inquiry:focus { outline: none; }
+.evening-note { max-width: 620px; margin-top: 12px; font-size: 15px; }
+.evening-note a { display: inline-block; padding-block: 4px; text-decoration: underline; text-underline-offset: 3px; }
 .partnerships h2 em.single-line { white-space: nowrap; }
 @media (max-width: 400px) {
   .partnerships h2 em.single-line { white-space: normal; }

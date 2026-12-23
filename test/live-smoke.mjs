@@ -27,7 +27,7 @@ export const guides = [
 // Every same-origin script and stylesheet a page loads, plus the relative
 // modules those scripts import, read from this release's dist/ (#141). A
 // partial rollout or stale edge copy then fails the smoke, not just a stale PDF.
-export function releaseAssets(pages = ['/', '/it/', '/privacy', '/it/privacy']) {
+export function releaseAssets(pages = ['/', '/it/', '/privacy', '/it/privacy', '/evening', '/it/serata']) {
   const found = new Set();
   const visit = (path, text, pattern) => {
     for (const [, ref] of text.matchAll(pattern)) {
@@ -46,7 +46,7 @@ export function releaseAssets(pages = ['/', '/it/', '/privacy', '/it/privacy']) 
 }
 
 const routes = [
-  ['/', 200], ['/it/', 200], ['/privacy', 200], ['/it/privacy', 200],
+  ['/', 200], ['/it/', 200], ['/privacy', 200], ['/it/privacy', 200], ['/evening', 200], ['/it/serata', 200],
   ['/robots.txt', 200], ['/sitemap.xml', 200],
   ['/assets/dante-david-480.webp', 200], ['/assets/event-hero-480.webp', 200], ['/assets/fonts/dm-sans-latin.woff2', 200],
   ...guides.map(guide => [guide.path, 200]),

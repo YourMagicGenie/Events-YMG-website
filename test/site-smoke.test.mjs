@@ -233,6 +233,8 @@ test("indexing metadata and sitemap cover only canonical public pages", () => {
     ["/privacy", readFileSync(new URL("../dist/privacy.html", import.meta.url), "utf8")],
     ["/it/", italianHtml],
     ["/it/privacy", readFileSync(new URL("../dist/it/privacy.html", import.meta.url), "utf8")],
+    ["/evening", readFileSync(new URL("../dist/evening.html", import.meta.url), "utf8")],
+    ["/it/serata", readFileSync(new URL("../dist/it/serata.html", import.meta.url), "utf8")],
   ];
   const origin = "https://events.ymgconsultingservices.com";
   const sitemap = readFileSync(new URL("../dist/sitemap.xml", import.meta.url), "utf8");

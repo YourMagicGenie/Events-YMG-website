@@ -5,7 +5,7 @@ const origin='https://events.ymgconsultingservices.com';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const report=[];
 try {
- for(const route of ['/', '/it/', '/privacy', '/it/privacy']) {
+ for(const route of ['/', '/it/', '/privacy', '/it/privacy', '/evening', '/it/serata']) {
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   const page=await context.newPage(); const requests=[];const errors=[];
   page.on('request',r=>requests.push({url:r.url(),topLevel:r.frame()===page.mainFrame()}));
@@ -41,5 +41,5 @@ try {
  }
  await mkdir('test-results/performance',{recursive:true});
  await writeFile('test-results/performance/live-browser-audit.json',JSON.stringify({date:new Date().toISOString(),origin,report},null,2));
- console.log('Live browser audit passed: all four public routes; headers, requests, no RUM, storage, inquiry wording and images. No form submitted.');
+ console.log('Live browser audit passed: all six public routes; headers, requests, no RUM, storage, inquiry wording and images. No form submitted.');
 }finally{await browser.close();}

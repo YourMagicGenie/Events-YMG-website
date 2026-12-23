@@ -5,6 +5,7 @@ import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { withEventsSecurityHeaders } from "../src/security-headers.js";
+import { checkEvening } from "./evening-browser.mjs";
 
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const siteRoot = resolve(projectRoot, "dist");
@@ -1865,6 +1866,8 @@ try {
     assert.ok(layout.doc <= layout.vw, `${path}: the script-disabled note fits the mobile viewport`);
   }
   await noScriptContext.close();
+
+  await checkEvening({ browser, baseUrl, widths, screenshotRoot });
 
   const runType = fullMatrix ? "Full responsive matrix" : "Focused responsive smoke";
   console.log(`${runType} passed at ${widths.join(", ")} CSS-pixel widths; screenshots saved to ${screenshotRoot}`);

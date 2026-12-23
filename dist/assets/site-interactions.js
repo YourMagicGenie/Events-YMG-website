@@ -1,6 +1,7 @@
 import { sendEventsInquiry } from "./inquiry-client.js";
 import { messages } from "./i18n.js";
 import { startEventsMetrics } from "./metrics-client.js";
+import { fromToken, toInquiry, toToken } from "./evening-choices.js";
 
 void startEventsMetrics();
 
@@ -189,6 +190,35 @@ document.querySelectorAll("[data-inquiry-intent]").forEach(link => {
     intent.dispatchEvent(new Event("change", { bubbles: true }));
   });
 });
+
+// An evening pictured on /evening or /it/serata arrives in the link's # part.
+const pictured = location.hash.startsWith("#evening=") ? fromToken(location.hash.slice("#evening=".length)) : null;
+if (pictured) {
+  const italian = messages.turnstileLanguage === "it";
+  const inquiry = toInquiry(pictured, italian ? "it" : "en");
+  intent.value = inquiry.intent;
+  intent.dispatchEvent(new Event("change", { bubbles: true }));
+  format.value = inquiry.format;
+  formatChosen = true;
+  document.getElementById("guests").value = inquiry.guests;
+  document.getElementById("timing").value = inquiry.timing;
+  idea.value = inquiry.idea;
+
+  const note = document.createElement("p");
+  note.className = "evening-note";
+  const back = document.createElement("a");
+  back.href = `${italian ? "/it/serata" : "/evening"}#${toToken(pictured)}`;
+  back.textContent = italian ? "Torna alla tua serata" : "Back to your evening";
+  note.append(italian
+    ? "La serata che hai immaginato è già nel modulo. Aggiungi nome, email e locale, e cambia quello che vuoi. "
+    : "The evening you pictured is already in the form. Add your name, email and venue, and change anything you like. ", back);
+  document.getElementById("inquire-title").after(note);
+
+  const section = document.getElementById("inquire");
+  history.replaceState(null, "", "#inquire");
+  section.scrollIntoView({ behavior: "instant" });
+  section.focus({ preventScroll: true });
+}
 
 const form = document.getElementById("brief");
 if (form) {

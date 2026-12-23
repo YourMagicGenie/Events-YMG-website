@@ -6,8 +6,8 @@
 ## Verified in the repository source
 
 - `dist/robots.txt` allows crawling and points to the Events `sitemap.xml`.
-- `dist/sitemap.xml` contains the canonical English and Italian home and privacy pages once each. The two 404 pages are excluded.
-- The four public pages declare self-canonicals, titles, descriptions and Open Graph titles; none blocks indexing. The home pages explicitly set `index,follow`. English/Italian home and privacy routes publish reciprocal `hreflang` links.
+- `dist/sitemap.xml` contains the canonical English and Italian home, privacy and example-evening (`/evening`, `/it/serata`) pages once each. The two 404 pages are excluded.
+- The six public pages declare self-canonicals, titles, descriptions and Open Graph titles; none blocks indexing. The home pages explicitly set `index,follow`. English/Italian home and privacy routes publish reciprocal `hreflang` links.
 - The English subdomain home page publishes `Organization` and `WebSite` JSON-LD for the visible **YMG Events** name, the Events site URL, its 180×180 brand icon and the public general-inquiry address `hello@ymgconsultingservices.com`. It does not assert an unverified legal name, physical address, phone, social profile, rating, review or event.
 - The branded English and Italian 404 pages are `noindex,follow` and are absent from the sitemap.
 
@@ -23,6 +23,8 @@ When access is available, inspect these URLs in the Events property:
 2. `https://events.ymgconsultingservices.com/it/`
 3. `https://events.ymgconsultingservices.com/privacy`
 4. `https://events.ymgconsultingservices.com/it/privacy`
+5. `https://events.ymgconsultingservices.com/evening`
+6. `https://events.ymgconsultingservices.com/it/serata`
 
 For each URL, record the inspection date, whether Google knows the URL, crawl and indexing permission, last crawl, user-declared canonical, Google-selected canonical, sitemap association and any specific issue code. Request recrawling only when the live URL is accessible and a changed page needs reprocessing; a sitemap or request is a hint, not a guarantee.
 

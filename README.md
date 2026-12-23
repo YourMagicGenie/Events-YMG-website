@@ -18,6 +18,10 @@ Use [the prioritized GPT coding handoff](docs/GPT_CODING_HANDOFF.md) when starti
 
 `dist/index.html` and `dist/it/index.html` load the same stylesheets in the same order. Base rules shared by both languages live in `dist/assets/home.css`, which loads first. Feature stylesheets follow it (`legibility`, `footer`, `founder`, `collateral`, `mobile-hero`, `layout-rhythm`, `offer-summary`) and may override it. Change a shared rule once in those files, not in the pages. Don't add inline `<style>` blocks; a site-smoke test fails if one comes back. There is no build or template step: both pages are hand-maintained static HTML, so keep any markup change identical in both locales.
 
+## Example evening
+
+`/evening` and `/it/serata` let a venue manager shape an example evening and see who does what, hour by hour. The wording and times live in `dist/assets/evening-plan.js`; the choices, link format and form hand-over are in `dist/assets/evening-choices.js`. Choices travel only after the link's `#` (for example `/it/serata#rooftop.60-100.talk.midweek`), so they are not sent to a server or stored, and a prepared link can be sent to a venue. The pages contain the default evening as plain HTML; a test fails if that text and the module drift apart.
+
 ## Direct inquiries
 
 Production intake is live and aggregate metrics are on. The version, readiness signals and verification limits are kept in one place: [current production state](deploy/README.md#current-production-state).
