@@ -97,3 +97,17 @@ The Italian homepage title, description, `og:` and `twitter:` text now reuse wor
 | Description | Feste, serate ed eventi a Genova. Raccontaci cosa hai in mente. | Organizzazione e realizzazione eventi a Genova per location, aziende e privati: un unico piano, un unico referente e una chiamata conoscitiva gratuita. | Offer band, the three buyer routes and "Come si procede" |
 
 The share images and their alt text are unchanged: the alt text describes the words in the image, which still say "Eventi a Genova".
+
+# Example evening page (#102) — 23 December 2026
+
+**New Italian copy, not reviewed by a native Italian speaker, and not yet read by the owner.** Please include it in the native review of the site.
+
+| Where | File |
+| --- | --- |
+| Page text, headings, questions and metadata on `/it/serata` | `dist/it/serata.html` |
+| The running order: moments, who does what, notes on size and day | `dist/assets/evening-plan.js` (`it`) |
+| Choice labels, the summary line and the sentence placed in the inquiry form | `dist/assets/evening-choices.js` (`it`) |
+| "Link copiato…" messages | `dist/assets/evening-page.js` |
+| Homepage link and the note above the form | `dist/it/index.html`, `dist/assets/site-interactions.js` |
+
+Wording already approved elsewhere is reused where it fits: the format names, "chiamata conoscitiva gratuita", "tariffa e attività incluse" and the guide's list of points agreed in writing.
