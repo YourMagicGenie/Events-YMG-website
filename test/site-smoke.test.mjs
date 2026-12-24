@@ -110,16 +110,16 @@ test("English founder's full two-paragraph biography and message field are prese
 
 test("bilingual footer gives visitors clear business contact, privacy and Atlas navigation", () => {
   const footerCases = [
-    { page: html, privacy: '<a href="/privacy">Privacy notice</a>', location: "YMG Events · Genova, Italy · P.IVA 03044510992", tagline: "Venue partnerships" },
-    { page: italianHtml, privacy: '<a href="/it/privacy">Informativa privacy</a>', location: "YMG Events · Genova, Italia · P.IVA 03044510992", tagline: "Collaborazioni con location e realizzazione eventi" },
+    { page: html, home: "/", privacy: '<a href="/privacy">Privacy notice</a>', location: "YMG Events · Genova, Italy · P.IVA 03044510992", tagline: "Venue partnerships" },
+    { page: italianHtml, home: "/it/", privacy: '<a href="/it/privacy">Informativa privacy</a>', location: "YMG Events · Genova, Italia · P.IVA 03044510992", tagline: "Collaborazioni con location e realizzazione eventi" },
   ];
 
-  for (const { page, privacy, location, tagline } of footerCases) {
+  for (const { page, home, privacy, location, tagline } of footerCases) {
     const footer = page.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
     const note = page.match(/<div class="site-note">[\s\S]*?<\/div>/)?.[0];
     assert.ok(footer && note, "footer and bottom line exist in both languages");
     assert.match(page, /href="\/assets\/footer\.css"/);
-    assert.match(footer, /<a class="logo" href="\/"><i>\.<\/i>ymg events<\/a>/);
+    assert.ok(footer.includes(`<a class="logo" href="${home}"><i>.</i>ymg events</a>`), "the footer logo keeps the visitor's language");
     assert.ok(footer.includes(tagline), "footer states the Events service and location");
     assert.match(footer, /href="mailto:hello@ymgconsultingservices\.com"/);
     if (page === html) {
