@@ -96,3 +96,13 @@ test("the two languages point to each other, and each homepage links its own pag
   assert.match(homes.en, /<a class="partnership-evening" href="\/evening">/);
   assert.match(homes.it, /<a class="partnership-evening" href="\/it\/serata">/);
 });
+
+test("Italian visitors stay in Italian, and the evening page speaks to hotels and other venues too", () => {
+  for (const page of [homes.it, pages.it]) {
+    assert.match(page, /<div class="footer-identity"><a class="logo" href="\/it\/">/, "the footer logo returns to the Italian homepage");
+  }
+  // "Locale" suggests a bar or club; hotels, historic buildings and terraces have "spazi" (#102).
+  assert.match(pages.it, /<h1>Immagina una serata <em>nei tuoi spazi\.<\/em><\/h1>/);
+  const plans = every.map(evening => JSON.stringify(buildEvening(evening, "it"))).join(" ");
+  assert.doesNotMatch(pages.it + plans, /tuo locale|la sala|in sala|a modo suo/);
+});

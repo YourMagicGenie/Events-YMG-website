@@ -100,7 +100,7 @@ The share images and their alt text are unchanged: the alt text describes the wo
 
 # Example evening page (#102) — 23 December 2026
 
-**New Italian copy, not reviewed by a native Italian speaker, and not yet read by the owner.** Please include it in the native review of the site.
+**Superseded in part by the 24 December pass below.** **New Italian copy, not reviewed by a native Italian speaker, and not yet read by the owner.** Please include it in the native review of the site.
 
 | Where | File |
 | --- | --- |
@@ -111,3 +111,70 @@ The share images and their alt text are unchanged: the alt text describes the wo
 | Homepage link and the note above the form | `dist/it/index.html`, `dist/assets/site-interactions.js` |
 
 Wording already approved elsewhere is reused where it fits: the format names, "chiamata conoscitiva gratuita", "tariffa e attività incluse" and the guide's list of points agreed in writing.
+
+# Example evening page, editorial pass (#102) — 24 December 2026
+
+Claude's edits to the page above, before the January outreach links to it. **Still not reviewed by a native Italian speaker.** "Confirm" marks the lines where a native ear matters most.
+
+**Main change: "nel tuo locale" → "nei tuoi spazi".** *Locale* suggests a bar or club. The page is also for hotels, historic buildings and terraces, so it now says *spazi*, and *sala* is gone where the evening may be outdoors.
+
+| Where | Before | After | Why | Confirm |
+| --- | --- | --- | --- | --- |
+| Title, heading, share preview | Immagina una serata nel tuo locale | Immagina una serata nei tuoi spazi | See above | Yes |
+| Line above the heading | Per location e locali di Genova | Per hotel e location di Genova | Names hotels | |
+| Search and share description | Scegli il format, il numero di ospiti e il finale e guarda come potrebbe svolgersi una serata nel tuo locale a Genova: ospiti, il nostro lavoro e il tuo staff. | Scegli format, ospiti e finale: scopri come potrebbe svolgersi, ora per ora, una serata nei tuoi spazi a Genova e chi si occupa di cosa. | The old list at the end did not hold together | |
+| Introduction | Fai quattro scelte e guarda… cosa vivono gli ospiti… cosa resta al tuo staff | Rispondi a quattro domande e scopri… cosa trovano gli ospiti… cosa fa il tuo staff | "Fai scelte" and "vivono" are calques | |
+| Question 4 | In che momento della settimana? | Quando? | Shorter; the answers explain it | |
+| Summary line | con finale tra chiacchiere / con finale in pista | si finisce chiacchierando / si finisce in pista | "Finale tra chiacchiere" is not idiomatic | Yes |
+| Note on times | Gli orari veri dipendono dai tuoi orari di apertura, dalle licenze e dal vicinato | Gli orari definitivi si stabiliscono in base alle tue aperture, alle licenze e al vicinato | "Orari veri" is a calque; repeated "orari" | Yes |
+| Set-up, title | La sala prende forma | Lo spazio prende forma | Works for a terrace | |
+| Set-up, staff | …ci mostra prese e accessi e continua con la solita preparazione | …ci indica accessi e prese elettriche e prosegue con i preparativi di sempre | More precise | |
+| Briefing, title | Tutti conoscono il programma | Tutti sanno cosa fare | More natural | |
+| All welcomes, YMG | Accogliamo le persone | Accogliamo gli ospiti | Hospitality usage | |
+| Terrace arrival, guests | Arrivano e trovano un drink e la vista | Li aspettano un drink di benvenuto e il panorama | "Trovano la vista" is a calque | |
+| Terrace and music, bar | gestisce il bar a modo suo | gestisce il bar come sempre | "A modo suo" can sound like a criticism of the staff | |
+| Music arrival, guests | …trovano il posto giusto mentre la sala si scalda | …si sistemano mentre l’atmosfera si scalda | The old line says the room gets hot | |
+| Music arrival, YMG | …scegliamo il sottofondo e prepariamo gli artisti | …curiamo il sottofondo musicale e ci assicuriamo che gli artisti siano pronti | We do not "prepare" artists | |
+| Dinner arrival, guests | Si conoscono davanti a un aperitivo prima di sedersi | Fanno conoscenza davanti a un aperitivo, prima di accomodarsi | "Si conoscono" also means they already know each other | |
+| Dinner arrival, YMG | …le accompagniamo a tavola… | …li accompagniamo al loro posto… | Follows "ospiti"; avoids repeating the title | |
+| Dinner arrival, staff | …completa la preparazione in cucina | …mentre in cucina si ultimano i piatti | More natural | |
+| Wine arrival, guests | Si accomodano con un primo calice e due parole sulla serata | Si accomodano, ricevono il primo calice e scoprono il programma della serata | Clearer | |
+| Terrace food, guests | Condividono porzioni generose mentre la musica sale | Condividono piatti generosi mentre la musica prende ritmo | "La musica sale" reads as louder | Yes |
+| Terrace food, YMG | Accordiamo la musica ai tempi della cucina e teniamo viva la terrazza | Regoliamo la musica sui tempi della cucina e teniamo liberi i passaggi in terrazza | Says the actual job | |
+| Live set, guests | Si raccolgono per il live… | Si avvicinano per il live… | "Raccogliersi" is solemn | |
+| Live set, YMG | Seguiamo artisti, suono e tempi | Seguiamo gli artisti, l’audio e i tempi | Trade usage | |
+| Live set, staff | Tiene attivo il bar… | Continua il servizio al bar… | Calque | |
+| Dinner, guests | con il tempo di parlare | con il tempo per chiacchierare | Warmer | |
+| Dinner, YMG | Inseriamo musica e presentazioni nei tempi della cucina, senza coprirli | Adattiamo musica e presentazioni ai tempi della cucina, mai il contrario | "Senza coprirli" did not make sense | Yes |
+| Wine courses, staff | Versa, impiatta e racconta quello che sa di ogni bottiglia | Serve vini e piatti e racconta ogni bottiglia | "Quello che sa" undersells the staff | |
+| Quiet ending, YMG | …lasciamo che ognuno vada via con calma | …lasciamo a tutti il tempo di salutarsi | Kinder | |
+| Quiet ending, staff | Raccoglie gli ultimi ordini come al solito | Prende le ultime ordinazioni, come sempre | Restaurant usage | |
+| Dancing, guests | Passano dalla tavola alla pista | Lasciano i tavoli per la pista da ballo | More natural | |
+| Dancing, YMG | …controlliamo il volume | …teniamo sotto controllo il volume | Clearer order and wording | |
+| Dancing, staff | Passa al servizio bar e aiuta a spostare i tavoli concordati | Aiuta a spostare i tavoli, come concordato, e prosegue con il servizio al bar | Moving tables is agreed, not the tables | |
+| Close, guests | Tornano a casa dopo un vero saluto | Tornano a casa dopo i saluti, senza fretta | "Vero saluto" is a calque | Yes |
+| Close, YMG | Salutiamo i fornitori e ti riconsegniamo la sala | Seguiamo l’uscita dei fornitori e ti riconsegniamo gli spazi | Says the actual job | |
+| Under 30 | …un angolo della sala… può continuare intorno | …un angolo riservato… può proseguire come sempre | Works outdoors | |
+| 30–60 | si respira già l’aria dell’evento | la serata ha già il respiro di un evento | Closer to the intent | Yes |
+| Over 100 | …si definiscono prima di tutto il resto | …sono i primi punti da definire | "Prima" was repeated | |
+| Midweek | c’è spesso più spazio in sala: questa versione… | gli spazi sono spesso più liberi. Questo esempio… | One did not follow from the other | |
+| Weekend | quale parte del locale usare | quali spazi usare | See above | |
+| In writing | …diritti musicali: tutto prima di iniziare la promozione | …diritti musicali si concordano prima di iniziare la promozione | The sentence had no verb | |
+| Inquiry form, sentence filled in | Immaginata sul vostro sito: … | Idea dal vostro sito: … | "Immaginata" had no noun | |
+| Inquiry form, note | Aggiungi nome, email e locale, e cambia quello che vuoi | Aggiungi nome, email e il nome del locale o della location. Puoi modificare tutto | Matches the field label | |
+| Inquiry form, venue help | Il locale con cui vorresti collaborare | Il locale o la location della serata | A venue manager is entering their own venue | |
+
+Also fixed: the footer logo on `/it/` and `/it/serata` opened the English homepage. It now opens `/it/`.
+
+## Homepage lines for the owner or a native speaker to decide
+
+Not changed, because the owner supplied or approved the current wording.
+
+| Now | Possible wording | Why |
+| --- | --- | --- |
+| Per terrazze, locali e realtà dell’ospitalità | Per hotel, terrazze, ristoranti e locali | "Realtà dell’ospitalità" is jargon, and hotels are not named |
+| La tua location. Su misura per la tua serata. | La tua location. Una serata su misura. | The current line says the venue is tailored; the evening is |
+| Una serata su commissione per il tuo pubblico | Una serata creata per il tuo pubblico | "Su commissione" may suggest a percentage commission |
+| Contattaci come location | Parlaci della tua location | More natural, and already used in the form |
+
+Questions for the native speaker: does *tu* feel right for a hotel manager who has just received an email written with *voi*? Should *diritti musicali* name SIAE?

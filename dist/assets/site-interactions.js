@@ -78,7 +78,7 @@ const pathCopy = messages.turnstileLanguage === "it" ? {
   businessHelpInitial: "",
   venueLabel: "Locale o location *",
   venuePlaceholder: "Nome del locale o della location",
-  venueHelp: "Il locale con cui vorresti collaborare.",
+  venueHelp: "Il locale o la location della serata.",
   companyLabel: "Azienda o team *",
   companyPlaceholder: "Nome dell’azienda o del team",
   companyHelp: "L’azienda o il team per cui organizzi.",
@@ -210,7 +210,7 @@ if (pictured) {
   back.href = `${italian ? "/it/serata" : "/evening"}#${toToken(pictured)}`;
   back.textContent = italian ? "Torna alla tua serata" : "Back to your evening";
   note.append(italian
-    ? "La serata che hai immaginato è già nel modulo. Aggiungi nome, email e locale, e cambia quello che vuoi. "
+    ? "La serata che hai immaginato è già nel modulo. Aggiungi nome, email e il nome del locale o della location. Puoi modificare tutto. "
     : "The evening you pictured is already in the form. Add your name, email and venue, and change anything you like. ", back);
   document.getElementById("inquire-title").after(note);
 

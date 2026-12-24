@@ -39,10 +39,10 @@ const phrases = {
   },
   it: {
     guests: { "under-30": "meno di 30 ospiti", "30-60": "30–60 ospiti", "60-100": "60–100 ospiti", "100-plus": "oltre 100 ospiti" },
-    finish: { talk: "con finale tra chiacchiere", dance: "con finale in pista" },
+    finish: { talk: "si finisce chiacchierando", dance: "si finisce in pista" },
     day: { midweek: "in settimana", weekend: "nel weekend" },
     timing: { midweek: "Una sera in settimana", weekend: "Una sera nel weekend" },
-    idea: summary => `Immaginata sul vostro sito: ${summary}.`,
+    idea: summary => `Idea dal vostro sito: ${summary}.`,
   },
 };
 

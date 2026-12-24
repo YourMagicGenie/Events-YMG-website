@@ -7,7 +7,7 @@ const locales = [
   { path: "/evening", home: "/", other: "/it/serata", link: "See how an evening could run, hour by hour", cta: "Ask about this evening",
     summary: "Rooftop evening, 60–100 guests, at the weekend, ending on the dance floor", timing: "A weekend evening", copied: "Link copied." },
   { path: "/it/serata", home: "/it/", other: "/evening", link: "Guarda come potrebbe svolgersi una serata, ora per ora", cta: "Parliamo di questa serata",
-    summary: "Serata in terrazza, 60–100 ospiti, nel weekend, con finale in pista", timing: "Una sera nel weekend", copied: "Link copiato." },
+    summary: "Serata in terrazza, 60–100 ospiti, nel weekend, si finisce in pista", timing: "Una sera nel weekend", copied: "Link copiato." },
 ];
 
 const fileName = path => path.replaceAll("/", "-").slice(1);
